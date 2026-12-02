@@ -1,68 +1,68 @@
 #if os(iOS)
   import SwiftUI
 
-  public extension Scrawl {
+  public extension Plate {
     /// Names the screen the app is showing ("Settings › Experimental"), so recordings say which
     /// page they were on. While recording, each change lands on the timeline. `nil` clears it.
     ///
-    /// The most recent setter wins: this call, or the latest `.scrawlScreen` view still on screen.
+    /// The most recent setter wins: this call, or the latest `.plateScreen` view still on screen.
     static func screen(_ name: String?) {
-      ScrawlAppContext.shared.setScreen(name, token: ScrawlAppContext.manualToken, promote: true)
+      PlateAppContext.shared.setScreen(name, token: PlateAppContext.manualToken, promote: true)
     }
 
     /// Sets an app-defined value that helps whoever reads the recording ("session" = "ses_…",
     /// "server" = "studio"). `nil` clears it. Recordings include every value at their start and
     /// each change while recording. Only what you pass here is sent.
     static func context(_ key: String, _ value: String?) {
-      ScrawlAppContext.shared.setContext(key, value, token: ScrawlAppContext.manualToken, promote: true)
+      PlateAppContext.shared.setContext(key, value, token: PlateAppContext.manualToken, promote: true)
     }
   }
 
   public extension View {
-    /// Names the screen this view shows while it's visible (`Scrawl.screen(_:)`), following
+    /// Names the screen this view shows while it's visible (`Plate.screen(_:)`), following
     /// `name` as it changes. When the view goes away, the screen it covered comes back.
-    func scrawlScreen(_ name: String) -> some View {
-      modifier(ScrawlScreenModifier(name: name))
+    func plateScreen(_ name: String) -> some View {
+      modifier(PlateScreenModifier(name: name))
     }
 
-    /// Sets an app-defined value (`Scrawl.context(_:_:)`) while this view is visible, following
+    /// Sets an app-defined value (`Plate.context(_:_:)`) while this view is visible, following
     /// `value` as it changes. `nil` leaves the key to enclosing views; when the view goes away, the
     /// value it covered comes back.
-    func scrawlContext(_ key: String, _ value: String?) -> some View {
-      modifier(ScrawlContextModifier(key: key, value: value))
+    func plateContext(_ key: String, _ value: String?) -> some View {
+      modifier(PlateContextModifier(key: key, value: value))
     }
   }
 
-  private struct ScrawlScreenModifier: ViewModifier {
+  private struct PlateScreenModifier: ViewModifier {
     let name: String
     @State private var token = UUID()
 
     func body(content: Content) -> some View {
       content
-        .onAppear { ScrawlAppContext.shared.setScreen(name, token: token, promote: true) }
+        .onAppear { PlateAppContext.shared.setScreen(name, token: token, promote: true) }
         .onChange(of: name) { _, name in
-          ScrawlAppContext.shared.setScreen(name, token: token, promote: false)
+          PlateAppContext.shared.setScreen(name, token: token, promote: false)
         }
-        .onDisappear { ScrawlAppContext.shared.setScreen(nil, token: token, promote: false) }
+        .onDisappear { PlateAppContext.shared.setScreen(nil, token: token, promote: false) }
     }
   }
 
-  private struct ScrawlContextModifier: ViewModifier {
+  private struct PlateContextModifier: ViewModifier {
     let key: String
     let value: String?
     @State private var token = UUID()
 
     func body(content: Content) -> some View {
       content
-        .onAppear { ScrawlAppContext.shared.setContext(key, value, token: token, promote: true) }
+        .onAppear { PlateAppContext.shared.setContext(key, value, token: token, promote: true) }
         .onChange(of: value) { _, value in
-          ScrawlAppContext.shared.setContext(key, value, token: token, promote: false)
+          PlateAppContext.shared.setContext(key, value, token: token, promote: false)
         }
         .onChange(of: key) { old, key in
-          ScrawlAppContext.shared.setContext(old, nil, token: token, promote: false)
-          ScrawlAppContext.shared.setContext(key, value, token: token, promote: true)
+          PlateAppContext.shared.setContext(old, nil, token: token, promote: false)
+          PlateAppContext.shared.setContext(key, value, token: token, promote: true)
         }
-        .onDisappear { ScrawlAppContext.shared.setContext(key, nil, token: token, promote: false) }
+        .onDisappear { PlateAppContext.shared.setContext(key, nil, token: token, promote: false) }
     }
   }
 
@@ -72,8 +72,8 @@
   /// Each screen or key is a stack of setters (a view's token, or the static API's): the most
   /// recently appeared one still present wins.
   @MainActor
-  final class ScrawlAppContext {
-    static let shared = ScrawlAppContext()
+  final class PlateAppContext {
+    static let shared = PlateAppContext()
     static let manualToken = UUID()
 
     private struct Entry {
@@ -146,7 +146,7 @@
     }
 
     private var elapsed: Double? {
-      guard let startedAt, Scrawl.shared.isRecording else { return nil }
+      guard let startedAt, Plate.shared.isRecording else { return nil }
       return (max(Date().timeIntervalSince(startedAt), 0) * 1000).rounded() / 1000
     }
 

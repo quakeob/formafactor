@@ -3,7 +3,7 @@ import { Copy } from "./Copy"
 import { usePlatform, type Platform } from "./platform"
 import { BREW, MAC_DMG, RELEASE, WINDOWS_DOWNLOAD } from "./release"
 
-const SITE = "https://scrawl.kitlangton.com/"
+const SITE = "https://github.com/quakeob/plate/"
 const REQUIRES = `Apple silicon · macOS ${RELEASE.macos} or later`
 
 function Apple() {
@@ -55,7 +55,7 @@ function SendLink() {
       className="btn-primary"
       onClick={async () => {
         if (canShare) {
-          await navigator.share({ title: "Scrawl", text: "Scrawl for Mac and Windows", url: SITE }).catch(() => {})
+          await navigator.share({ title: "Plate", text: "Plate for Mac and Windows", url: SITE }).catch(() => {})
           return
         }
         await navigator.clipboard?.writeText(SITE)
@@ -107,11 +107,11 @@ function meta(platform: Platform): string {
     case "windows":
       return WINDOWS_DOWNLOAD
         ? `Preview ${RELEASE.version} · Windows 10 and 11, x64 · Not signed yet: if Windows warns, click More info, then Run anyway.`
-        : "Scrawl is Mac-only today. Windows is on the way."
+        : "Plate is Mac-only today. Windows is on the way."
     case "linux":
-      return WINDOWS_DOWNLOAD ? "Scrawl runs on Mac and Windows today." : "Scrawl is Mac-only today."
+      return WINDOWS_DOWNLOAD ? "Plate runs on Mac and Windows today." : "Plate is Mac-only today."
     case "mobile":
-      return WINDOWS_DOWNLOAD ? "Scrawl runs on your Mac or PC." : "Scrawl runs on your Mac."
+      return WINDOWS_DOWNLOAD ? "Plate runs on your Mac or PC." : "Plate runs on your Mac."
   }
 }
 

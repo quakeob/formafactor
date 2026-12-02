@@ -1,4 +1,4 @@
-//! `scrawl://` links, so other apps (launchers like Raycast, Shortcuts, scripts) can do what the
+//! `plate://` links, so other apps (launchers like Raycast, Shortcuts, scripts) can do what the
 //! menu bar does. Names follow CleanShot X's URL scheme where the action is the same
 //! (`record-screen`, `all-in-one`, `open-settings?tab=`); the others are the menu item's or
 //! picker mode's name in the same form. Parsing is pure; `ui::run_app` turns a link into a
@@ -25,10 +25,10 @@ pub enum Link {
     OpenSettings(Option<Pane>),
 }
 
-/// Reads one `scrawl://` URL. Case doesn't matter, a trailing `/` is allowed, and unknown query
+/// Reads one `plate://` URL. Case doesn't matter, a trailing `/` is allowed, and unknown query
 /// parameters are ignored (as CleanShot does). An unknown `tab` opens Settings on its usual pane.
 pub fn parse(url: &str) -> Result<Link, String> {
-    let rest = strip_scheme(url.trim()).ok_or_else(|| format!("not a scrawl:// link: {url}"))?;
+    let rest = strip_scheme(url.trim()).ok_or_else(|| format!("not a plate:// link: {url}"))?;
     let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
     let command = path.trim_matches('/').to_ascii_lowercase();
     let link = match command.as_str() {
@@ -39,15 +39,15 @@ pub fn parse(url: &str) -> Result<Link, String> {
         "record-device" => Link::RecordDevice,
         "open-latest-capture" => Link::OpenLatestCapture,
         "open-settings" => Link::OpenSettings(query_value(query, "tab").and_then(pane)),
-        "" => return Err("scrawl:// link names no command".into()),
-        other => return Err(format!("unknown scrawl:// command: {other}")),
+        "" => return Err("plate:// link names no command".into()),
+        other => return Err(format!("unknown plate:// command: {other}")),
     };
     Ok(link)
 }
 
 fn strip_scheme(url: &str) -> Option<&str> {
     let (scheme, rest) = url.split_once(':')?;
-    if !scheme.eq_ignore_ascii_case("scrawl") {
+    if !scheme.eq_ignore_ascii_case("plate") {
         return None;
     }
     Some(rest.strip_prefix("//").unwrap_or(rest))
@@ -80,19 +80,19 @@ mod tests {
     #[test]
     fn every_command_parses() {
         let cases = [
-            ("scrawl://record-screen", Link::RecordScreen),
-            ("scrawl://all-in-one", Link::AllInOne),
-            ("scrawl://record-area", Link::RecordArea),
-            ("scrawl://record-window", Link::RecordWindow),
-            ("scrawl://record-device", Link::RecordDevice),
-            ("scrawl://open-latest-capture", Link::OpenLatestCapture),
-            ("scrawl://open-settings", Link::OpenSettings(None)),
+            ("plate://record-screen", Link::RecordScreen),
+            ("plate://all-in-one", Link::AllInOne),
+            ("plate://record-area", Link::RecordArea),
+            ("plate://record-window", Link::RecordWindow),
+            ("plate://record-device", Link::RecordDevice),
+            ("plate://open-latest-capture", Link::OpenLatestCapture),
+            ("plate://open-settings", Link::OpenSettings(None)),
             (
-                "scrawl://open-settings?tab=recording",
+                "plate://open-settings?tab=recording",
                 Link::OpenSettings(Some(Pane::Recording)),
             ),
             (
-                "scrawl://open-settings?tab=agents",
+                "plate://open-settings?tab=agents",
                 Link::OpenSettings(Some(Pane::Agents)),
             ),
         ];
@@ -103,15 +103,15 @@ mod tests {
 
     #[test]
     fn forgiving_about_form() {
-        assert_eq!(parse("SCRAWL://Record-Screen/"), Ok(Link::RecordScreen));
-        assert_eq!(parse("scrawl:record-area"), Ok(Link::RecordArea));
-        assert_eq!(parse("  scrawl://all-in-one  "), Ok(Link::AllInOne));
+        assert_eq!(parse("PLATE://Record-Screen/"), Ok(Link::RecordScreen));
+        assert_eq!(parse("plate:record-area"), Ok(Link::RecordArea));
+        assert_eq!(parse("  plate://all-in-one  "), Ok(Link::AllInOne));
         assert_eq!(
-            parse("scrawl://record-window?display=2"),
+            parse("plate://record-window?display=2"),
             Ok(Link::RecordWindow)
         );
         assert_eq!(
-            parse("scrawl://open-settings?x=1&TAB=About"),
+            parse("plate://open-settings?x=1&TAB=About"),
             Ok(Link::OpenSettings(Some(Pane::About)))
         );
     }
@@ -119,22 +119,22 @@ mod tests {
     #[test]
     fn unknown_tab_opens_settings_anyway() {
         assert_eq!(
-            parse("scrawl://open-settings?tab=wallpaper"),
+            parse("plate://open-settings?tab=wallpaper"),
             Ok(Link::OpenSettings(None))
         );
         assert_eq!(
-            parse("scrawl://open-settings?tab"),
+            parse("plate://open-settings?tab"),
             Ok(Link::OpenSettings(None))
         );
     }
 
     #[test]
     fn rejects_what_it_does_not_know() {
-        assert!(parse("scrawl://").is_err());
-        assert!(parse("scrawl://record").is_err());
-        assert!(parse("scrawl://capture-area").is_err());
+        assert!(parse("plate://").is_err());
+        assert!(parse("plate://record").is_err());
+        assert!(parse("plate://capture-area").is_err());
         assert!(parse("cleanshot://record-screen").is_err());
-        assert!(parse("https://scrawl.kitlangton.com/record-screen").is_err());
+        assert!(parse("https://github.com/quakeob/plate/record-screen").is_err());
         assert!(parse("record-screen").is_err());
     }
 }

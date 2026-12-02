@@ -3,14 +3,14 @@
 import appcast from "../public/appcast.xml?raw"
 import { latestRelease } from "./appcast"
 
-export const MAC_DMG = "/releases/Scrawl-latest-arm64.dmg"
-export const MAC_ZIP = "/releases/Scrawl-latest-arm64.zip"
-export const BREW = "brew install --cask kitlangton/tap/scrawl"
-export const SKILL = "bunx skills add kitlangton/scrawl"
+export const MAC_DMG = "/releases/Plate-latest-arm64.dmg"
+export const MAC_ZIP = "/releases/Plate-latest-arm64.zip"
+export const BREW = "brew install --cask quakeob/tap/plate"
+export const SKILL = "bunx skills add quakeob/plate"
 
 // The zip .github/workflows/release-windows.yml builds for the same version,
 // copied next to the Mac files. A preview: unsigned, and it doesn't update
 // itself yet. Set it to null and the site says "coming soon" again.
-export const WINDOWS_DOWNLOAD: string | null = "/releases/Scrawl-latest-windows-x64.zip"
+export const WINDOWS_DOWNLOAD: string | null = "/releases/Plate-latest-windows-x64.zip"
 
 export const RELEASE = latestRelease(appcast)

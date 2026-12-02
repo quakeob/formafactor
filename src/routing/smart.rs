@@ -44,7 +44,7 @@ pub struct Evidence {
 pub enum Address {
     /// The user picked it (`--session`, a chip).
     Chosen(String),
-    /// The recording carries it (a ScrawlKit timeline's `session`, an earlier routing).
+    /// The recording carries it (a PlateKit timeline's `session`, an earlier routing).
     Recorded(String),
 }
 
@@ -128,7 +128,7 @@ pub enum Source {
 }
 
 impl Source {
-    /// The `via` written into `scrawl.json`'s `destination`. The ladder's two keep their names.
+    /// The `via` written into `plate.json`'s `destination`. The ladder's two keep their names.
     pub fn via(self) -> &'static str {
         match self {
             Self::Page => "sdk",
@@ -1152,10 +1152,10 @@ mod tests {
 
     fn sessions() -> Vec<Candidate> {
         vec![
-            cand("ses_scrawl", "SCRAWL", "/p/scrawl", 2),
+            cand("ses_plate", "PLATE", "/p/plate", 2),
             cand("ses_ios", "OPENCODE IOS", "/p/opencode-ios", 5),
             cand("ses_console", "CONSOLE VORTEX", "/p/opencode-console", 30),
-            cand("ses_old", "SCRAWL OLD", "/p/scrawl", 60 * 24 * 5),
+            cand("ses_old", "PLATE OLD", "/p/plate", 60 * 24 * 5),
         ]
     }
 
@@ -1189,7 +1189,7 @@ mod tests {
     fn an_address_always_wins() {
         let mut e = ev(vec![
             named(Source::Page, "ses_ios"),
-            folder(Source::Port, "/p/scrawl"),
+            folder(Source::Port, "/p/plate"),
         ]);
         e.address = Some(Address::Recorded("ses_console".into()));
         for policy in [Policy::Ladder, Policy::Weigh] {
@@ -1207,21 +1207,21 @@ mod tests {
         let j = decide(&ev(vec![named(Source::Page, "ses_ios")]), Policy::Weigh);
         assert_eq!(sent_to(&j), Some("ses_ios"));
         assert_eq!(destination(&j, Some("http://x")).unwrap().via, "sdk");
-        // The port names /p/scrawl: the recent session wins over the five-day-old one.
-        let j = decide(&ev(vec![folder(Source::Port, "/p/scrawl")]), Policy::Weigh);
-        assert_eq!(sent_to(&j), Some("ses_scrawl"));
+        // The port names /p/plate: the recent session wins over the five-day-old one.
+        let j = decide(&ev(vec![folder(Source::Port, "/p/plate")]), Policy::Weigh);
+        assert_eq!(sent_to(&j), Some("ses_plate"));
         assert_eq!(destination(&j, None).unwrap().via, "localhost");
     }
 
     #[test]
     fn two_close_sessions_are_offered_not_sent() {
-        let mut e = ev(vec![folder(Source::Port, "/p/scrawl")]);
+        let mut e = ev(vec![folder(Source::Port, "/p/plate")]);
         e.candidates[3].updated_ms = NOW - 3 * MIN;
         let j = decide(&e, Policy::Weigh);
         assert_eq!(sent_to(&j), None);
-        assert_eq!(offered(&j), vec!["ses_old", "ses_scrawl"]);
+        assert_eq!(offered(&j), vec!["ses_old", "ses_plate"]);
         // The ladder sends to the newest regardless.
-        assert_eq!(sent_to(&decide(&e, Policy::Ladder)), Some("ses_scrawl"));
+        assert_eq!(sent_to(&decide(&e, Policy::Ladder)), Some("ses_plate"));
     }
 
     #[test]
@@ -1284,8 +1284,8 @@ mod tests {
     #[test]
     fn recency_only_breaks_ties_between_sessions_the_clues_put_forward() {
         // A port names two sessions equally: the recent one is sent to.
-        let j = decide(&ev(vec![folder(Source::Port, "/p/scrawl")]), Policy::Weigh);
-        assert_eq!(sent_to(&j), Some("ses_scrawl"));
+        let j = decide(&ev(vec![folder(Source::Port, "/p/plate")]), Policy::Weigh);
+        assert_eq!(sent_to(&j), Some("ses_plate"));
         // A stronger clue for a stale session isn't overtaken by a weaker one's recency.
         let mut e = ev(vec![
             named(Source::Page, "ses_old"),
@@ -1301,13 +1301,13 @@ mod tests {
     #[test]
     fn an_offer_keeps_the_runner_up_from_another_clue_one_click_away() {
         let mut e = ev(vec![
-            folder(Source::App, "/p/scrawl"),
+            folder(Source::App, "/p/plate"),
             named(Source::Viewed, "ses_ios"),
         ]);
         e.clues[0].points = Some(70);
         e.clues[1].points = Some(15);
         let j = decide(&e, Policy::Weigh);
-        assert_eq!(offered(&j), vec!["ses_scrawl", "ses_ios"]);
+        assert_eq!(offered(&j), vec!["ses_plate", "ses_ios"]);
         // Another session behind the same clue at half isn't offered.
         assert!(!offered(&j).contains(&"ses_old"));
         // A send keeps its runner-up for the undo window.
@@ -1316,7 +1316,7 @@ mod tests {
         let j = decide(&e, Policy::Weigh);
         match &j.decision {
             Decision::Send { to, instead } => {
-                assert_eq!(to.candidate.id, "ses_scrawl");
+                assert_eq!(to.candidate.id, "ses_plate");
                 let ids: Vec<&str> = instead.iter().map(|s| s.candidate.id.as_str()).collect();
                 assert_eq!(ids, vec!["ses_ios"]);
             }
@@ -1335,9 +1335,9 @@ mod tests {
             Source::Speech,
         ] {
             let clue = match source {
-                Source::App | Source::Title | Source::Speech => said(source, "scrawl"),
-                Source::Viewed => named(source, "ses_scrawl"),
-                _ => folder(source, "/p/scrawl"),
+                Source::App | Source::Title | Source::Speech => said(source, "plate"),
+                Source::Viewed => named(source, "ses_plate"),
+                _ => folder(source, "/p/plate"),
             };
             let mut e = ev(vec![clue]);
             e.candidates.truncate(3);
@@ -1360,7 +1360,7 @@ mod tests {
             folder(Source::Terminal, "/p/opencode-ios"),
             said(Source::Speech, "composer in opencode ios"),
             named(Source::Viewed, "ses_ios"),
-            said(Source::Title, "Scrawl"),
+            said(Source::Title, "Plate"),
         ];
         let base = decide(&ev(clues.clone()), Policy::Weigh);
         let mut reversed = ev(clues.iter().rev().cloned().collect());
@@ -1453,20 +1453,20 @@ mod tests {
     #[test]
     fn another_checkout_of_the_repo_gets_half() {
         let mut e = ev(Vec::new());
-        e.candidates[0].repo = Some("/p/scrawl".into());
+        e.candidates[0].repo = Some("/p/plate".into());
         e.clues.push(Clue {
             source: Source::Port,
             pointer: Pointer::Folder(Folder {
-                path: "/w/scrawl-routing/site".into(),
-                root: "/w/scrawl-routing".into(),
+                path: "/w/plate-routing/site".into(),
+                root: "/w/plate-routing".into(),
                 tree: true,
-                repo: Some("/p/scrawl".into()),
+                repo: Some("/p/plate".into()),
             }),
             note: "port 5173".into(),
             points: None,
         });
         let j = decide(&e, Policy::Weigh);
-        assert_eq!(offered(&j), vec!["ses_scrawl"]);
+        assert_eq!(offered(&j), vec!["ses_plate"]);
         assert_eq!(j.ranking[0].score, 47 + 20);
     }
 
@@ -1474,7 +1474,7 @@ mod tests {
     fn the_ladder_takes_the_first_rung_with_a_clue() {
         // A page folder with no session doesn't fall through to the port.
         let e = ev(vec![
-            folder(Source::Port, "/p/scrawl"),
+            folder(Source::Port, "/p/plate"),
             folder(Source::Page, "/p/none"),
         ]);
         let j = decide(&e, Policy::Ladder);
@@ -1490,17 +1490,17 @@ mod tests {
     #[test]
     fn words_skip_filler_and_keep_names() {
         assert_eq!(
-            words("Why don't we fix the Scrawl pill, who knows? OpenCode iOS 26"),
-            vec!["scrawl", "pill", "knows", "opencode", "ios"]
+            words("Why don't we fix the Plate pill, who knows? OpenCode iOS 26"),
+            vec!["plate", "pill", "knows", "opencode", "ios"]
         );
     }
 
     #[test]
     fn evidence_round_trips_through_json() {
         let mut e = ev(vec![
-            folder(Source::Port, "/p/scrawl"),
+            folder(Source::Port, "/p/plate"),
             named(Source::Page, "ses_ios"),
-            said(Source::Speech, "hello scrawl"),
+            said(Source::Speech, "hello plate"),
         ]);
         e.address = Some(Address::Recorded("ses_ios".into()));
         let json = serde_json::to_string(&e).unwrap();

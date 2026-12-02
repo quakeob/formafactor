@@ -2,20 +2,20 @@ use fframes::{EncoderOptions, RenderOptions, StaticMediaProvider, cli, cli::clap
 use fframes_skia_renderer::{
     SkiaFFramesRenderer, SkiaPipelineConcurrencyPolicy, SkiaPipelineConfig, metal::SkiaMetalCtx,
 };
-use scrawl_demo::{HEIGHT, ScrawlDemoMedia, ScrawlDemoVideo, WIDTH};
+use plate_demo::{HEIGHT, PlateDemoMedia, PlateDemoVideo, WIDTH};
 use std::process::ExitCode;
 
 #[derive(Debug, clap::Args)]
 struct VideoArgs {
-    #[arg(long, default_value = "Scrawl", global = true)]
+    #[arg(long, default_value = "Plate", global = true)]
     title: String,
 }
 
 fn main() -> ExitCode {
     let args = cli::parse::<VideoArgs>();
-    let media = ScrawlDemoMedia::prepare().expect("media");
+    let media = PlateDemoMedia::prepare().expect("media");
     let title = args.app.title.clone();
-    let video = ScrawlDemoVideo::new(&media, &title);
+    let video = PlateDemoVideo::new(&media, &title);
     let gpu = SkiaMetalCtx::new(WIDTH, HEIGHT).expect("GPU context");
 
     cli::new(

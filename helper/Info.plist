@@ -3,14 +3,14 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key>
-  <string>dev.kitlangton.scrawl.helper</string>
+  <string>dev.quakeob.plate.helper</string>
   <key>CFBundleName</key>
-  <string>Scrawl Helper</string>
+  <string>Plate Helper</string>
   <key>NSCameraUsageDescription</key>
-  <string>Scrawl mirrors and records a cabled iPhone's screen.</string>
+  <string>Plate mirrors and records a cabled iPhone's screen.</string>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Scrawl records your voice to align transcripts with keyframes.</string>
+  <string>Plate records your voice to align transcripts with keyframes.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
-  <string>Scrawl transcribes your narration on this Mac.</string>
+  <string>Plate transcribes your narration on this Mac.</string>
 </dict>
 </plist>

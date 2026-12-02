@@ -4,36 +4,33 @@ set -euo pipefail
 export LC_ALL=C
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# SCRAWL_APP_DIR builds the signed bundle somewhere else (staging for remote installs, see
-# install-app-remote.sh); SCRAWL_NO_LAUNCH=1 skips the ~/bin link and the restart.
-APP_DIR="${SCRAWL_APP_DIR:-${HOME}/Applications/Scrawl.app}"
+# PLATE_APP_DIR builds the signed bundle somewhere else (staging for remote installs, see
+# install-app-remote.sh); PLATE_NO_LAUNCH=1 skips the ~/bin link and the restart.
+APP_DIR="${PLATE_APP_DIR:-${HOME}/Applications/Plate.app}"
 CONTENTS_DIR="${APP_DIR}/Contents"
 MACOS_DIR="${CONTENTS_DIR}/MacOS"
 RESOURCES_DIR="${CONTENTS_DIR}/Resources"
 FRAMEWORKS_DIR="${CONTENTS_DIR}/Frameworks"
-SIGN_ID="Developer ID Application: Christopher Langton (QC99C9JE59)"
-SPARKLE_PUBLIC_KEY="mIek27lttJe8cIBqVZFhh6reRKjpTx1h9ZY9OKWPtuM="
+# Signed with your own Developer ID when PLATE_SIGN_ID names one in the keychain; otherwise
+# ad hoc, which runs fine on this Mac.
+SIGN_ID="${PLATE_SIGN_ID:-}"
 
 cd "${REPO_DIR}"
-chmod +x "${REPO_DIR}/scripts/setup-sparkle.sh" "${REPO_DIR}/scripts/release-app.sh" 2>/dev/null || true
-SPARKLE_DIR="$("${REPO_DIR}/scripts/setup-sparkle.sh" 2>/dev/null || true)"
 taskpolicy -c utility cargo build -j 3
 
 mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}" "${FRAMEWORKS_DIR}" "${HOME}/bin"
 
-rm -f "${MACOS_DIR}/scrawl" "${MACOS_DIR}/scrawl-helper"
-cp -f "${REPO_DIR}/target/debug/scrawl" "${MACOS_DIR}/scrawl"
-cp -f "${REPO_DIR}/target/debug/scrawl-helper" "${MACOS_DIR}/scrawl-helper"
-chmod +x "${MACOS_DIR}/scrawl" "${MACOS_DIR}/scrawl-helper"
+rm -f "${MACOS_DIR}/plate" "${MACOS_DIR}/plate-helper"
+cp -f "${REPO_DIR}/target/debug/plate" "${MACOS_DIR}/plate"
+cp -f "${REPO_DIR}/target/debug/plate-helper" "${MACOS_DIR}/plate-helper"
+chmod +x "${MACOS_DIR}/plate" "${MACOS_DIR}/plate-helper"
 
-if [[ -f "${REPO_DIR}/assets/Scrawl.icns" ]]; then
-  cp -f "${REPO_DIR}/assets/Scrawl.icns" "${RESOURCES_DIR}/Scrawl.icns"
+if [[ -f "${REPO_DIR}/assets/Plate.icns" ]]; then
+  cp -f "${REPO_DIR}/assets/Plate.icns" "${RESOURCES_DIR}/Plate.icns"
 fi
 
-if [[ -n "${SPARKLE_DIR}" && -d "${SPARKLE_DIR}/Sparkle.framework" ]]; then
-  rm -rf "${FRAMEWORKS_DIR}/Sparkle.framework"
-  /usr/bin/ditto "${SPARKLE_DIR}/Sparkle.framework" "${FRAMEWORKS_DIR}/Sparkle.framework"
-fi
+# No Sparkle until Plate publishes its own update feed. Update by pulling and running this again.
+rm -rf "${FRAMEWORKS_DIR}/Sparkle.framework"
 
 cat > "${CONTENTS_DIR}/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -41,17 +38,17 @@ cat > "${CONTENTS_DIR}/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key>
-  <string>scrawl</string>
+  <string>plate</string>
   <key>CFBundleIconFile</key>
-  <string>Scrawl</string>
+  <string>Plate</string>
   <key>CFBundleIdentifier</key>
-  <string>dev.kitlangton.scrawl</string>
+  <string>dev.quakeob.plate</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Scrawl</string>
+  <string>Plate</string>
   <key>CFBundleDisplayName</key>
-  <string>Scrawl</string>
+  <string>Plate</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -65,43 +62,31 @@ cat > "${CONTENTS_DIR}/Info.plist" <<PLIST
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>Scrawl captures your screen to build annotated agent bundles.</string>
+  <string>Plate captures your screen to build annotated agent bundles.</string>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Scrawl records your voice to align transcripts with keyframes.</string>
+  <string>Plate records your voice to align transcripts with keyframes.</string>
   <key>NSCameraUsageDescription</key>
-  <string>Scrawl mirrors and records a cabled iPhone's screen.</string>
+  <string>Plate mirrors and records a cabled iPhone's screen.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
-  <string>Scrawl transcribes your narration on this Mac.</string>
+  <string>Plate transcribes your narration on this Mac.</string>
   <key>NSAppleEventsUsageDescription</key>
-  <string>Scrawl reads the address of the browser tab you captured, to send a capture of a dev site to its project's session.</string>
+  <string>Plate reads the address of the browser tab you captured, to send a capture of a dev site to its project's session.</string>
   <key>CFBundleURLTypes</key>
   <array>
     <dict>
       <key>CFBundleURLName</key>
-      <string>dev.kitlangton.scrawl</string>
+      <string>dev.quakeob.plate</string>
       <key>CFBundleURLSchemes</key>
       <array>
-        <string>scrawl</string>
+        <string>plate</string>
       </array>
     </dict>
   </array>
-  <key>SUEnableAutomaticChecks</key>
-  <false/>
-  <key>SUAutomaticallyUpdate</key>
-  <false/>
-  <key>SUAllowsAutomaticUpdates</key>
-  <false/>
-  <key>SUFeedURL</key>
-  <string>https://scrawl.kitlangton.com/appcast.xml</string>
-  <key>SUPublicEDKey</key>
-  <string>${SPARKLE_PUBLIC_KEY}</string>
-  <key>SUVerifyUpdateBeforeExtraction</key>
-  <true/>
 </dict>
 </plist>
 PLIST
 
-if security find-identity -v -p codesigning 2>/dev/null | grep -q "${SIGN_ID}"; then
+if [[ -n "${SIGN_ID}" ]] && security find-identity -v -p codesigning 2>/dev/null | grep -q "${SIGN_ID}"; then
   IDENTITY="${SIGN_ID}"
 else
   IDENTITY="-"
@@ -114,36 +99,36 @@ if [[ -d "${FRAMEWORKS_DIR}/Sparkle.framework/Versions/B" ]]; then
   codesign --force --sign "${IDENTITY}" "${SPARKLE_VER}/Updater.app"
   codesign --force --sign "${IDENTITY}" "${FRAMEWORKS_DIR}/Sparkle.framework"
 fi
-codesign --force --sign "${IDENTITY}" --identifier "dev.kitlangton.scrawl.helper" "${MACOS_DIR}/scrawl-helper"
-codesign --force --sign "${IDENTITY}" --identifier "dev.kitlangton.scrawl" "${APP_DIR}"
+codesign --force --sign "${IDENTITY}" --identifier "dev.quakeob.plate.helper" "${MACOS_DIR}/plate-helper"
+codesign --force --sign "${IDENTITY}" --identifier "dev.quakeob.plate" "${APP_DIR}"
 
-if [[ "${SCRAWL_NO_LAUNCH:-0}" == "1" ]]; then
+if [[ "${PLATE_NO_LAUNCH:-0}" == "1" ]]; then
   exit 0
 fi
 
-ln -sf "${MACOS_DIR}/scrawl" "${HOME}/bin/scrawl"
+ln -sf "${MACOS_DIR}/plate" "${HOME}/bin/plate"
 
-scrawl_running() {
+plate_running() {
   local status=0
-  pgrep -f "Scrawl.app/Contents/MacOS/scrawl" >/dev/null || status=$?
+  pgrep -f "Plate.app/Contents/MacOS/plate" >/dev/null || status=$?
   case "${status}" in
     0) return 0 ;;
     1) return 1 ;;
-    *) echo "pgrep failed (exit ${status}); can't tell whether the old Scrawl stopped" >&2; exit 1 ;;
+    *) echo "pgrep failed (exit ${status}); can't tell whether the old Plate stopped" >&2; exit 1 ;;
   esac
 }
 
-pkill -f "Scrawl.app/Contents/MacOS/scrawl" 2>/dev/null || true
-pkill -f "target/debug/scrawl" 2>/dev/null || true
+pkill -f "Plate.app/Contents/MacOS/plate" 2>/dev/null || true
+pkill -f "target/debug/plate" 2>/dev/null || true
 for _ in {1..40}; do
-  scrawl_running || break
+  plate_running || break
   sleep 0.05
 done
-if scrawl_running; then
-  pgrep -fl "Scrawl.app/Contents/MacOS/scrawl" >&2 || true
-  echo "the old Scrawl is still running; quit it and run this again" >&2
+if plate_running; then
+  pgrep -fl "Plate.app/Contents/MacOS/plate" >&2 || true
+  echo "the old Plate is still running; quit it and run this again" >&2
   exit 1
 fi
 open -a "${APP_DIR}" || (sleep 0.3 && open -n -a "${APP_DIR}")
 sleep 0.3
-pgrep -fl "Scrawl.app/Contents/MacOS/scrawl"
+pgrep -fl "Plate.app/Contents/MacOS/plate"

@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-@testable import ScrawlKit
+@testable import PlateKit
 import Testing
 
 struct InkTests {

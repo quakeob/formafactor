@@ -14,18 +14,18 @@
     { "id": "platforms", "title": "Platforms" }
   ],
   "flow": [
-    { "title": "Capture", "detail": "⌥⇧S, the picker, a cabled iPhone or ScrawlKit", "group": "start" },
+    { "title": "Capture", "detail": "⌥⇧S, the picker, a cabled iPhone or PlateKit", "group": "start" },
     { "title": "Record", "detail": "Screen, voice, clicks and ⇧ ink on one clock", "group": "record" },
-    { "title": "Bundle", "detail": "Keyframes, contact sheet, summary.md, scrawl.json", "group": "agent" },
+    { "title": "Bundle", "detail": "Keyframes, contact sheet, summary.md, plate.json", "group": "agent" },
     { "title": "Deliver", "detail": "Clipboard and ⌥⇧V, or straight to a session", "group": "delivery" },
-    { "title": "Agent", "detail": "The skill, then scrawl zoom for a closer look", "group": "cli" }
+    { "title": "Agent", "detail": "The skill, then plate zoom for a closer look", "group": "cli" }
   ],
   "features": [
     {
       "id": "record-screen",
       "group": "start",
       "name": "Record the screen",
-      "says": "Press the shortcut and Scrawl records the display under the pointer once the keys come up, with a red edge glow as the cue.",
+      "says": "Press the shortcut and Plate records the display under the pointer once the keys come up, with a red edge glow as the cue.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
       "shortcuts": [{ "keys": "⌥⇧S", "does": "Start or finish a capture (Alt+Shift+S on Windows and Linux)" }],
@@ -34,13 +34,13 @@
     {
       "id": "url-scheme",
       "group": "start",
-      "name": "scrawl:// links",
-      "says": "Other apps start captures and open Scrawl's windows with scrawl:// links, so a launcher can give each its own hotkey.",
+      "name": "plate:// links",
+      "says": "Other apps start captures and open Plate's windows with plate:// links, so a launcher can give each its own hotkey.",
       "status": "main",
       "platforms": ["mac"],
       "added": "2026-11-24",
       "config": [
-        { "key": "urlScheme", "value": "true", "does": "Let other apps control Scrawl with scrawl:// links (Settings › Agents & API › Allow URL scheme API)" }
+        { "key": "urlScheme", "value": "true", "does": "Let other apps control Plate with plate:// links (Settings › Agents & API › Allow URL scheme API)" }
       ],
       "docs": ["README.md#links-macos"]
     },
@@ -177,7 +177,7 @@
       "id": "hidden-windows",
       "group": "record",
       "name": "Own windows left out",
-      "says": "Scrawl's capsule, picker and overlay, and macOS prompts over a Screen or Area capture, stay out of the recording.",
+      "says": "Plate's capsule, picker and overlay, and macOS prompts over a Screen or Area capture, stay out of the recording.",
       "status": "stable@0.3.6",
       "platforms": ["mac", "windows"],
       "note": "Prompts are a macOS case. The Linux preview records its own windows and masks the capsule from keyframe picking.",
@@ -301,10 +301,11 @@
       "group": "finish",
       "name": "Run a command per capture",
       "says": "Runs your own command once each bundle is written, so any agent or script can receive captures.",
-      "status": "review:#43",
+      "status": "main",
       "platforms": ["mac", "windows", "linux"],
       "added": "2026-10-20",
       "pr": 43,
+      "docs": ["README.md#send-captures-anywhere-oncapture", "docs/iphone-and-routing.md"],
       "config": [
         { "key": "onCapture", "value": "[\"/abs/cmd\", \"{bundle}\"]", "does": "Command to run for each capture" },
         { "key": "onCaptureTimeoutSeconds", "value": "120", "does": "Its time limit" }
@@ -315,10 +316,10 @@
       "id": "bundle",
       "group": "agent",
       "name": "The bundle",
-      "says": "A .scrawl folder with contact-sheet.png, frames/, summary.md, scrawl.json, the recording and audio.wav.",
+      "says": "A .plate folder with contact-sheet.png, frames/, summary.md, plate.json, the recording and audio.wav.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
-      "docs": ["skills/scrawl/SKILL.md"]
+      "docs": ["skills/plate/SKILL.md"]
     },
     {
       "id": "contact-sheet",
@@ -345,7 +346,7 @@
       "says": "Each keyframe line gives what was done and the words said while it was on screen, split at clause boundaries.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
-      "docs": ["skills/scrawl/SKILL.md", "docs/keyframes-and-text.md"]
+      "docs": ["skills/plate/SKILL.md", "docs/keyframes-and-text.md"]
     },
     {
       "id": "spoken-cues",
@@ -361,7 +362,7 @@
       "id": "mark-numbers",
       "group": "agent",
       "name": "Numbered marks",
-      "says": "Several marks on one keyframe are numbered ①② in the text, never on the image; scrawl zoom --mark finds one.",
+      "says": "Several marks on one keyframe are numbered ①② in the text, never on the image; plate zoom --mark finds one.",
       "status": "stable@0.3.7",
       "platforms": ["mac", "windows", "linux"],
       "docs": ["docs/keyframes-and-text.md"]
@@ -404,7 +405,7 @@
       "id": "parakeet",
       "group": "agent",
       "name": "Parakeet on device",
-      "says": "Transcribes with Hex's Parakeet model, or downloads Scrawl's own copy (730 MB) at first launch.",
+      "says": "Transcribes with Hex's Parakeet model, or downloads Plate's own copy (730 MB) at first launch.",
       "status": "stable@0.3.6",
       "platforms": ["windows", "linux"],
       "docs": ["docs/windows.md"]
@@ -453,7 +454,7 @@
       "id": "sdk-js",
       "group": "delivery",
       "name": "/sdk.js page registration",
-      "says": "A dev page that loads Scrawl's /sdk.js names its session or project folder.",
+      "says": "A dev page that loads Plate's /sdk.js names its session or project folder.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
       "docs": ["README.md#sending-captures-of-a-dev-site-to-its-session"]
@@ -524,17 +525,17 @@
       "docs": ["README.md#iphone", "docs/iphone-and-routing.md"]
     },
     {
-      "id": "scrawlkit",
+      "id": "platekit",
       "group": "iphone",
-      "name": "ScrawlKit",
+      "name": "PlateKit",
       "says": "A Swift package for your iOS app: a three-finger long press records the app with narration, touches, strokes and events.",
       "status": "stable@0.3.4",
       "platforms": ["mac"],
-      "note": "iOS 18+; recordings go to Scrawl on a Mac.",
-      "docs": ["README.md#scrawlkit-ios"]
+      "note": "iOS 18+; recordings go to Plate on a Mac.",
+      "docs": ["README.md#platekit-ios"]
     },
     {
-      "id": "scrawlkit-https",
+      "id": "platekit-https",
       "group": "iphone",
       "name": "HTTPS endpoint and outbox",
       "says": "A setup link can point at an HTTPS endpoint; recordings queue on the phone and upload in the background with retries.",
@@ -544,7 +545,7 @@
       "docs": ["README.md#sending-to-an-https-endpoint"]
     },
     {
-      "id": "scrawlkit-context",
+      "id": "platekit-context",
       "group": "iphone",
       "name": "App context",
       "says": "The app names its screen and adds key/values, which the summary shows beside each keyframe.",
@@ -554,7 +555,7 @@
       "docs": ["README.md#app-context"]
     },
     {
-      "id": "scrawlkit-hooks",
+      "id": "platekit-hooks",
       "group": "iphone",
       "name": "Host app hooks",
       "says": "A team endpoint, a timeline supplement and a submit hook let a host app handle recordings itself.",
@@ -568,7 +569,7 @@
       "id": "pairing",
       "group": "iphone",
       "name": "Pairing link",
-      "says": "scrawl link prints a setup link and QR code with this Mac's Tailscale and LAN addresses; usbApps adds a cabled fallback.",
+      "says": "plate link prints a setup link and QR code with this Mac's Tailscale and LAN addresses; usbApps adds a cabled fallback.",
       "status": "stable@0.3.4",
       "platforms": ["mac"],
       "note": "The iPhone path is Mac only.",
@@ -576,27 +577,27 @@
         { "key": "ingestToken", "value": "generated", "does": "Bearer token for phone uploads" },
         { "key": "usbApps", "value": "[\"com.example.App\"]", "does": "Apps whose recordings come over USB" }
       ],
-      "docs": ["README.md#scrawlkit-ios"]
+      "docs": ["README.md#platekit-ios"]
     },
     {
       "id": "import",
       "group": "iphone",
       "name": "Import a recording",
-      "says": "scrawl import builds a bundle from an AirDropped .mp4 and its timeline.",
+      "says": "plate import builds a bundle from an AirDropped .mp4 and its timeline.",
       "status": "stable@0.3.4",
       "platforms": ["mac"],
       "note": "The iPhone path is Mac only.",
-      "docs": ["README.md#scrawlkit-ios"]
+      "docs": ["README.md#platekit-ios"]
     },
     {
       "id": "serve",
       "group": "iphone",
       "name": "Headless ingest",
-      "says": "scrawl serve takes ScrawlKit uploads on an always-on Mac without the app running.",
+      "says": "plate serve takes PlateKit uploads on an always-on Mac without the app running.",
       "status": "stable@0.3.4",
       "platforms": ["mac"],
       "note": "The iPhone path is Mac only.",
-      "docs": ["README.md#headless-ingest-server-scrawl-serve"]
+      "docs": ["README.md#headless-ingest-server-plate-serve"]
     },
 
     {
@@ -612,7 +613,7 @@
       "id": "custom-shortcuts",
       "group": "settings",
       "name": "Custom shortcuts",
-      "says": "Record new keys for Record and Paste; Scrawl turns down combinations the system or another app uses, and Paste can be turned off.",
+      "says": "Record new keys for Record and Paste; Plate turns down combinations the system or another app uses, and Paste can be turned off.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
       "config": [{ "key": "shortcuts", "value": "{\"record\": …, \"paste\": null}", "does": "Both shortcuts; paste null turns it off" }],
@@ -664,7 +665,7 @@
       "id": "pin",
       "group": "storage",
       "name": "Pin a capture",
-      "says": "scrawl pin keeps a capture out of cleanup; scrawl clean --dry-run shows what a pass would do.",
+      "says": "plate pin keeps a capture out of cleanup; plate clean --dry-run shows what a pass would do.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
       "docs": ["README.md#keeping-captures-small"]
@@ -690,45 +691,45 @@
       "note": "The Change… button is Mac only; elsewhere set capturesDir.",
       "pr": 86,
       "docs": ["README.md#settings"],
-      "config": [{ "key": "capturesDir", "value": "\"~/Scrawl\"", "does": "Where captures are written" }]
+      "config": [{ "key": "capturesDir", "value": "\"~/Plate\"", "does": "Where captures are written" }]
     },
 
     {
       "id": "cli-install",
       "group": "cli",
       "name": "Command-line tool",
-      "says": "Settings › Agents & API (Agents on Windows) links scrawl onto PATH and it always runs the app's current copy; Homebrew links it too.",
+      "says": "Settings › Agents & API (Agents on Windows) links plate onto PATH and it always runs the app's current copy; Homebrew links it too.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
-      "note": "Windows gets a scrawl.cmd shim.",
+      "note": "Windows gets a plate.cmd shim.",
       "docs": ["README.md#agents"]
     },
     {
       "id": "skill",
       "group": "cli",
       "name": "Agent skill",
-      "says": "bunx skills add kitlangton/scrawl teaches an agent to read a paste and use the CLI; scrawl skill prints it.",
+      "says": "bunx skills add quakeob/plate teaches an agent to read a paste and use the CLI; plate skill prints it.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
-      "docs": ["skills/scrawl/SKILL.md"]
+      "docs": ["skills/plate/SKILL.md"]
     },
     {
       "id": "cli-zoom",
       "group": "cli",
-      "name": "scrawl zoom",
+      "name": "plate zoom",
       "says": "A dense sheet of frames around a time, a phrase that was said, or a numbered mark.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
-      "docs": ["skills/scrawl/SKILL.md"]
+      "docs": ["skills/plate/SKILL.md"]
     },
     {
       "id": "cli-read",
       "group": "cli",
       "name": "inspect and frames",
-      "says": "Print summary.md, scrawl.json or the marks; pull plain PNGs of a time range.",
+      "says": "Print summary.md, plate.json or the marks; pull plain PNGs of a time range.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
-      "docs": ["skills/scrawl/SKILL.md"]
+      "docs": ["skills/plate/SKILL.md"]
     },
     {
       "id": "cli-send",
@@ -737,7 +738,7 @@
       "says": "Queue a capture into a session (refusing a different one than recorded without --reroute); see where a URL would route.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
-      "docs": ["skills/scrawl/SKILL.md", "README.md#sending-captures-of-a-dev-site-to-its-session"]
+      "docs": ["skills/plate/SKILL.md", "README.md#sending-captures-of-a-dev-site-to-its-session"]
     },
     {
       "id": "cli-reprocess",
@@ -752,7 +753,7 @@
       "id": "autocrop-playground",
       "group": "cli",
       "name": "Auto-crop playground",
-      "says": "scrawl autocrop --serve opens sliders that run the real crop on a capture and copy the settings as JSON.",
+      "says": "plate autocrop --serve opens sliders that run the real crop on a capture and copy the settings as JSON.",
       "status": "stable@0.3.4",
       "platforms": ["mac", "windows", "linux"],
       "docs": ["README.md#auto-crop-screen-captures"]
@@ -761,7 +762,7 @@
     {
       "id": "export-cli",
       "group": "export",
-      "name": "scrawl export",
+      "name": "plate export",
       "says": "One .mp4 with ink, pins and clicks burned in, cropped to the activity, audio in sync; --zoom eases toward clicks and marks.",
       "status": "stable@0.3.4",
       "platforms": ["mac"],
@@ -772,7 +773,7 @@
       "id": "export-menu",
       "group": "export",
       "name": "Export from the menu",
-      "says": "Export Last Capture as Video… saves to ~/Movies/Scrawl with progress beside the menu bar icon.",
+      "says": "Export Last Capture as Video… saves to ~/Movies/Plate with progress beside the menu bar icon.",
       "status": "experiment:videoExport",
       "platforms": ["mac"],
       "added": "2026-10-18",
@@ -784,7 +785,7 @@
       "id": "mac-download",
       "group": "install",
       "name": "Mac download and Homebrew",
-      "says": "A notarized DMG for Apple silicon, or brew install --cask kitlangton/tap/scrawl.",
+      "says": "A notarized DMG for Apple silicon, or brew install --cask quakeob/tap/plate.",
       "status": "stable@0.3.4",
       "platforms": ["mac"],
       "note": "Windows has its own zip.",
@@ -804,7 +805,7 @@
       "id": "windows-zip",
       "group": "install",
       "name": "Windows zip",
-      "says": "scrawl.exe for Windows 10 (2004) and later on x64, unsigned, without automatic updates.",
+      "says": "plate.exe for Windows 10 (2004) and later on x64, unsigned, without automatic updates.",
       "status": "stable@0.3.6",
       "platforms": ["windows"],
       "docs": ["README.md#windows", "docs/windows.md"]
@@ -823,7 +824,7 @@
       "id": "aur",
       "group": "install",
       "name": "AUR package",
-      "says": "yay -S scrawl-linux-bin installs the AppImage with a scrawl command.",
+      "says": "yay -S plate-linux-bin installs the AppImage with a plate command.",
       "status": "review:#81",
       "platforms": ["linux"],
       "added": "2026-10-22",
@@ -843,7 +844,7 @@
       "id": "permission-card",
       "group": "install",
       "name": "Drag-in permission card",
-      "says": "For Screen Recording and Accessibility, a card flies to System Settings so you drag Scrawl into the list.",
+      "says": "For Screen Recording and Accessibility, a card flies to System Settings so you drag Plate into the list.",
       "status": "stable@0.3.4",
       "platforms": ["mac"],
       "note": "Windows only asks for the microphone switch; Linux Wayland asks for the input group.",
@@ -853,7 +854,7 @@
       "id": "self-relaunch",
       "group": "install",
       "name": "Reopens after a grant",
-      "says": "If a Screen Recording grant doesn't reach the running app, Scrawl reopens itself on the same screen.",
+      "says": "If a Screen Recording grant doesn't reach the running app, Plate reopens itself on the same screen.",
       "status": "stable@0.3.4",
       "platforms": ["mac"],
       "note": "Only macOS caches the grant.",

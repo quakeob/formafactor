@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://scrawl.kitlangton.com/sitemap.xml
+Sitemap: https://github.com/quakeob/plate/sitemap.xml

@@ -842,7 +842,7 @@ kbd {
   margin-top: -2px;
 }
 
-.menubar-scrawl img {
+.menubar-plate img {
   width: 16px;
   height: 16px;
   filter: invert(1) drop-shadow(0 0.5px 0.5px rgba(0, 0, 0, 0.2));
@@ -899,7 +899,7 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Scrawl HUD (src/ui.rs) ---------- */
+/* ---------- Plate HUD (src/ui.rs) ---------- */
 
 .island {
   position: absolute;
@@ -2848,7 +2848,7 @@ kbd {
   color: var(--fg);
 }
 
-/* ---------- Liquid Glass (ScrawlKit strip & iOS 26 style) ---------- */
+/* ---------- Liquid Glass (PlateKit strip & iOS 26 style) ---------- */
 
 .liquid-glass-defs {
   position: fixed;
@@ -2897,7 +2897,7 @@ kbd {
 }
 
 .svg-glass .liquid-glass {
-  backdrop-filter: url(#scrawl-liquid-glass);
+  backdrop-filter: url(#plate-liquid-glass);
 }
 
 .liquid-glass::before {

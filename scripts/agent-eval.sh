@@ -3,7 +3,7 @@
 #
 #   scripts/agent-eval.sh [--experiment agentContext] [--out DIR] [bundle…]
 #
-# Reprocesses each bundle twice with target/debug/scrawl (build it first): once with no
+# Reprocesses each bundle twice with target/debug/plate (build it first): once with no
 # experiments and once with the named one (for the images), then writes DIR/<bundle>/
 # {before,after}.md (both from the baseline run's transcript), each run's contact sheet and
 # frames, and DIR/index.md with both summaries one after the other.
@@ -13,7 +13,7 @@
 set -euo pipefail
 
 experiment="agentContext"
-out="$HOME/code/home/artifacts/scrawl-context"
+out="$HOME/code/home/artifacts/plate-context"
 bundles=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -23,30 +23,30 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-captures="$HOME/Library/Application Support/scrawl/captures"
+captures="$HOME/Library/Application Support/plate/captures"
 if [[ ${#bundles[@]} -eq 0 ]]; then
   for name in \
-    scrawl-1792430714486-11a5e-13 \
-    scrawl-1792431401417-11a5e-15 \
-    scrawl-1792431694891-11a5e-17 \
-    scrawl-1792432139176-11a5e-19 \
-    scrawl-1792390827408-a783-24 \
-    scrawl-1792391130438-a783-28 \
-    scrawl-1792432960874-11a5e-21; do
-    bundles+=("$captures/$name.scrawl")
+    plate-1792430714486-11a5e-13 \
+    plate-1792431401417-11a5e-15 \
+    plate-1792431694891-11a5e-17 \
+    plate-1792432139176-11a5e-19 \
+    plate-1792390827408-a783-24 \
+    plate-1792391130438-a783-28 \
+    plate-1792432960874-11a5e-21; do
+    bundles+=("$captures/$name.plate")
   done
 fi
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-scrawl="$root/target/debug/scrawl"
-[[ -x "$scrawl" ]] || { echo "build first: cargo build" >&2; exit 1; }
+plate="$root/target/debug/plate"
+[[ -x "$plate" ]] || { echo "build first: cargo build" >&2; exit 1; }
 
-work="$(mktemp -d "${TMPDIR:-/tmp}/scrawl-agent-eval.XXXXXX")"
+work="$(mktemp -d "${TMPDIR:-/tmp}/plate-agent-eval.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
 # The baseline must not pick up experiments from Kit's own config.
 config="$work/config.json"
-python3 - "$HOME/.config/scrawl/config.json" "$config" <<'PY'
+python3 - "$HOME/.config/plate/config.json" "$config" <<'PY'
 import json, sys
 try:
     data = json.load(open(sys.argv[1]))
@@ -59,20 +59,20 @@ PY
 mkdir -p "$out"
 index="$out/index.md"
 {
-  echo "# Scrawl experiment \`$experiment\`: before and after"
+  echo "# Plate experiment \`$experiment\`: before and after"
   echo
   echo "Generated $(date '+%Y-%m-%d %H:%M') from $(git -C "$root" rev-parse --short HEAD). Each bundle was reprocessed from its own video, audio and input log twice, without and with \`--experiment $experiment\`."
 } > "$index"
 
 for bundle in "${bundles[@]}"; do
-  name="$(basename "$bundle" .scrawl)"
+  name="$(basename "$bundle" .plate)"
   dest="$out/$name"
   mkdir -p "$dest"
   for variant in before after; do
-    run="$work/$name-$variant.scrawl"
+    run="$work/$name-$variant.plate"
     args=(reprocess "$bundle" --out "$run")
     [[ "$variant" == after ]] && args+=(--experiment "$experiment")
-    if ! SCRAWL_CONFIG="$config" "$scrawl" "${args[@]}" > "$work/$name-$variant.log" 2>&1; then
+    if ! PLATE_CONFIG="$config" "$plate" "${args[@]}" > "$work/$name-$variant.log" 2>&1; then
       echo "$name: $variant failed (see below)" >&2
       tail -5 "$work/$name-$variant.log" >&2
       continue 2
@@ -80,11 +80,11 @@ for bundle in "${bundles[@]}"; do
     # Both summaries come from the baseline run, so a second transcription pass (which can word
     # things slightly differently) doesn't show up as a difference. The header points at the
     # original bundle, not the scratch copy.
-    base="$work/$name-before.scrawl"
+    base="$work/$name-before.plate"
     if [[ "$variant" == before ]]; then
       sed "s|$run|$bundle|g" "$run/summary.md" > "$dest/$variant.md"
     else
-      SCRAWL_CONFIG="$config" "$scrawl" inspect "$base" --experiment "$experiment" | sed "s|$base|$bundle|g" > "$dest/$variant.md"
+      PLATE_CONFIG="$config" "$plate" inspect "$base" --experiment "$experiment" | sed "s|$base|$bundle|g" > "$dest/$variant.md"
     fi
     cp "$run/contact-sheet.png" "$dest/$variant-contact-sheet.png"
     rm -rf "$dest/$variant-frames"

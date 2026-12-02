@@ -69,7 +69,7 @@ use crate::audio::{AudioRecorder, RecordedAudio};
 use crate::capture::{ScreenCaptureSession, discover_target, write_bundle_artifacts};
 use crate::keyframes::select_keyframes;
 use crate::model::{
-    CaptureMode, DeviceInfo, InteractionEvent, Mark, RgbaFrame, SCALE, ScrawlBundle, Shape, Stroke,
+    CaptureMode, DeviceInfo, InteractionEvent, Mark, RgbaFrame, SCALE, PlateBundle, Shape, Stroke,
     TargetFrame, TargetInfo, TranscriptData, TranscriptSegment, WordTiming, keyframe_budget,
     parse_clock_ms,
 };
@@ -78,7 +78,7 @@ use crate::sketch::{marks_of, summary_markdown};
 
 #[derive(Parser)]
 #[command(
-    name = "scrawl",
+    name = "plate",
     version,
     about = "Shortcut-triggered screen, voice, and drawing capture for agents"
 )]
@@ -92,7 +92,7 @@ fn parse_engine(name: &str) -> Result<crate::transcribe::Engine, String> {
         .ok_or_else(|| "expected `apple`, `hex` or `command`".to_owned())
 }
 
-/// `scrawl hex status`: connection, models and what the next recording would use.
+/// `plate hex status`: connection, models and what the next recording would use.
 fn hex_status() {
     let preferred = transcribe::Engine::configured();
     println!("Preferred transcriber: {}", preferred.name());
@@ -182,7 +182,7 @@ fn mic_list() {
 
 #[derive(Subcommand)]
 enum HexCommand {
-    /// Whether Hex is connected, its version, ready models and the transcriber Scrawl will use.
+    /// Whether Hex is connected, its version, ready models and the transcriber Plate will use.
     Status,
 }
 
@@ -192,7 +192,7 @@ enum LabCommand {
     Pill {
         #[arg(value_enum)]
         scene: ui::LabScene,
-        /// Write a motion-lint trace of every frame here (same as `SCRAWL_MOTION_TRACE`).
+        /// Write a motion-lint trace of every frame here (same as `PLATE_MOTION_TRACE`).
         #[arg(long)]
         trace: Option<PathBuf>,
         /// Times to play it; 0 repeats until stopped (tune while it loops).
@@ -223,7 +223,7 @@ enum TuneCommand {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Launch the GPUI menu-bar and review application (the default when macOS opens Scrawl.app).
+    /// Launch the GPUI menu-bar and review application (the default when macOS opens Plate.app).
     App {
         /// Start a capture session immediately on launch.
         #[arg(long)]
@@ -234,7 +234,7 @@ enum Command {
     },
     /// Generate a realistic annotated demo bundle (contact sheet + keyframes + transcript).
     Demo {
-        /// Output `.scrawl` bundle directory (defaults to Application Support).
+        /// Output `.plate` bundle directory (defaults to Application Support).
         #[arg(long)]
         out: Option<PathBuf>,
         /// Copy the generated bundle to the macOS clipboard.
@@ -255,11 +255,11 @@ enum Command {
         /// Optional note to attach to the bundle.
         #[arg(long)]
         note: Option<String>,
-        /// Output `.scrawl` bundle directory.
+        /// Output `.plate` bundle directory.
         #[arg(long)]
         out: Option<PathBuf>,
     },
-    /// Build a bundle from a ScrawlKit in-app recording (`.mp4` + timeline `.json`).
+    /// Build a bundle from a PlateKit in-app recording (`.mp4` + timeline `.json`).
     Import {
         /// The recording or its timeline; defaults to the newest pair in ~/Downloads.
         recording: Option<PathBuf>,
@@ -269,7 +269,7 @@ enum Command {
         /// Optional note to attach to the bundle.
         #[arg(long)]
         note: Option<String>,
-        /// Output `.scrawl` bundle directory.
+        /// Output `.plate` bundle directory.
         #[arg(long)]
         out: Option<PathBuf>,
         /// Copy the summary to the clipboard.
@@ -291,18 +291,18 @@ enum Command {
         watch: Option<u64>,
     },
     /// Transcribe a bundle's audio again with Apple Speech, in place: its transcript, each
-    /// keyframe's words, `scrawl.json` and `summary.md`. Scrawl does this by itself for captures
+    /// keyframe's words, `plate.json` and `summary.md`. Plate does this by itself for captures
     /// made while the speech model was still downloading.
     Retranscribe {
-        /// Path to `.scrawl` bundle directory or `latest`.
+        /// Path to `.plate` bundle directory or `latest`.
         bundle: PathBuf,
     },
     /// Rebuild a bundle from its own video, audio, and input log with the current transcriber
     /// and keyframe rules.
     Reprocess {
-        /// Path to `.scrawl` bundle directory or `latest`.
+        /// Path to `.plate` bundle directory or `latest`.
         bundle: PathBuf,
-        /// Output `.scrawl` bundle directory (a new bundle; the original is untouched).
+        /// Output `.plate` bundle directory (a new bundle; the original is untouched).
         #[arg(long)]
         out: PathBuf,
         /// Run N iterations of the finish pipeline (with candidate frames pre-loaded for Screen
@@ -321,13 +321,13 @@ enum Command {
         #[arg(long = "experiment", value_name = "NAME")]
         experiments: Vec<String>,
     },
-    /// Build the bundles whose build died with the app (no `scrawl.json`) in place, once each:
+    /// Build the bundles whose build died with the app (no `plate.json`) in place, once each:
     /// from their input log (`unfinished.json`) if they have one, else from `recording.mp4` and
     /// `audio.wav` alone. The app runs it at launch.
     Recover {
         /// One bundle to build now, even if it was tried before.
         bundle: Option<PathBuf>,
-        /// Captures folder (defaults to Scrawl's).
+        /// Captures folder (defaults to Plate's).
         #[arg(long, conflicts_with = "bundle")]
         captures: Option<PathBuf>,
     },
@@ -338,7 +338,7 @@ enum Command {
         #[command(subcommand)]
         command: LabCommand,
     },
-    /// Tune the capsule's springs live: edits `~/.config/scrawl/tune.json`, which debug builds
+    /// Tune the capsule's springs live: edits `~/.config/plate/tune.json`, which debug builds
     /// (the lab and the installed app) re-read within a quarter second.
     #[command(hide = true)]
     Tune {
@@ -350,30 +350,30 @@ enum Command {
         #[command(subcommand)]
         command: MicCommand,
     },
-    /// Check the Hex transcriber: is it running, which models are ready, which one Scrawl uses.
+    /// Check the Hex transcriber: is it running, which models are ready, which one Plate uses.
     Hex {
         #[command(subcommand)]
         command: HexCommand,
     },
-    /// Print the agent-ready summary or JSON manifest for a `.scrawl` bundle (or `latest`).
+    /// Print the agent-ready summary or JSON manifest for a `.plate` bundle (or `latest`).
     Inspect {
-        /// Path to `.scrawl` bundle directory, `scrawl.json`, or `latest`.
+        /// Path to `.plate` bundle directory, `plate.json`, or `latest`.
         #[arg(default_value = "latest")]
         bundle: PathBuf,
-        /// Emit raw `scrawl.json` instead of `summary.md` (with `--marks`, the marks as JSON).
+        /// Emit raw `plate.json` instead of `summary.md` (with `--marks`, the marks as JSON).
         #[arg(long)]
         json: bool,
         /// List the marks: keyframe, number as the summary shows it (✎②), time, shape, what it
-        /// was drawn on, and id, for `scrawl zoom --mark`.
+        /// was drawn on, and id, for `plate zoom --mark`.
         #[arg(long)]
         marks: bool,
         /// Turn an experiment on for this summary (e.g. `agentContext`). Repeatable.
         #[arg(long = "experiment", value_name = "NAME")]
         experiments: Vec<String>,
     },
-    /// Extract a dense burst of frames from a `.scrawl` bundle's time range (`M:SS` or seconds).
+    /// Extract a dense burst of frames from a `.plate` bundle's time range (`M:SS` or seconds).
     Frames {
-        /// Path to `.scrawl` bundle directory or `latest`.
+        /// Path to `.plate` bundle directory or `latest`.
         bundle: PathBuf,
         /// Start time (`0:02` or `2.0`).
         #[arg(long)]
@@ -388,14 +388,14 @@ enum Command {
     /// Zoom into one moment: a dense contact sheet of frames around a time, a spoken phrase or a
     /// mark, with the bundle's ink and touches drawn in and each frame's time, plus what was said.
     Zoom {
-        /// Path to `.scrawl` bundle directory or `latest`.
+        /// Path to `.plate` bundle directory or `latest`.
         #[arg(default_value = "latest")]
         bundle: PathBuf,
         /// The moment: a time (`0:12`, `12.5`) or a phrase from the narration ("width changes").
         #[arg(long, required_unless_present = "mark", conflicts_with = "mark")]
         at: Option<String>,
         /// A mark, centred with its ink drawn: its number in the summary (`2` for ✎②) or its id
-        /// (`m2`). `scrawl inspect --marks` lists them.
+        /// (`m2`). `plate inspect --marks` lists them.
         #[arg(long)]
         mark: Option<String>,
         /// The keyframe whose ✎① ✎② `--mark` counts (`--frame 2` for #2), when several have one.
@@ -416,10 +416,10 @@ enum Command {
     /// with the ink and click ripples burned in, AAC audio in sync, and optionally Screen
     /// Studio-style auto-zoom (`--zoom`). Encoding runs in the helper with AVFoundation.
     Export {
-        /// Path to `.scrawl` bundle directory or `latest`.
+        /// Path to `.plate` bundle directory or `latest`.
         #[arg(default_value = "latest")]
         bundle: PathBuf,
-        /// Output file (defaults to ~/Movies/Scrawl/<bundle>.mp4).
+        /// Output file (defaults to ~/Movies/Plate/<bundle>.mp4).
         #[arg(long)]
         out: Option<PathBuf>,
         /// `full`, `auto` (the activity region), or `x,y,w,h` as fractions of the capture (all
@@ -461,7 +461,7 @@ enum Command {
     },
     /// Keep a bundle forever, out of cleanup (`--off` lets it go again).
     Pin {
-        /// Path to `.scrawl` bundle directory or `latest`.
+        /// Path to `.plate` bundle directory or `latest`.
         #[arg(default_value = "latest")]
         bundle: PathBuf,
         #[arg(long)]
@@ -471,7 +471,7 @@ enum Command {
     /// activity and crop, and the cropped contact sheet. `--serve` reruns the crop live as
     /// settings change; without it the page shows the presets.
     Autocrop {
-        /// Path to `.scrawl` bundle directory or `latest`.
+        /// Path to `.plate` bundle directory or `latest`.
         #[arg(default_value = "latest")]
         bundle: PathBuf,
         /// Open the playground in the default browser.
@@ -535,9 +535,9 @@ enum Command {
         #[arg(long, default_value_t = 1)]
         repeat: u32,
     },
-    /// Copy a `.scrawl` bundle to the clipboard or send it to an OpenCode V2 session.
+    /// Copy a `.plate` bundle to the clipboard or send it to an OpenCode V2 session.
     Send {
-        /// Path to `.scrawl` bundle directory or `latest`.
+        /// Path to `.plate` bundle directory or `latest`.
         #[arg(default_value = "latest")]
         bundle: PathBuf,
         /// Target OpenCode session ID (`ses_...`). If omitted, an iPhone recording goes to the
@@ -565,26 +565,26 @@ enum Command {
         /// Read the front tab of this browser instead (bundle ID, e.g. `com.brave.Browser`).
         #[arg(long)]
         browser: Option<String>,
-        /// A `.scrawl` bundle (or `latest`) to explain.
+        /// A `.plate` bundle (or `latest`) to explain.
         #[arg(long, value_name = "BUNDLE")]
         explain: Option<PathBuf>,
     },
-    /// Open a `.scrawl` bundle in the native GPUI review window.
+    /// Open a `.plate` bundle in the native GPUI review window.
     Preview {
-        /// Path to `.scrawl` bundle directory or `latest`. Generates a demo bundle if none exists.
+        /// Path to `.plate` bundle directory or `latest`. Generates a demo bundle if none exists.
         #[arg(default_value = "latest")]
         bundle: PathBuf,
         /// Capture a window screenshot to this path and exit (for deterministic UI verification).
         #[arg(long)]
         capture_screenshot: Option<PathBuf>,
     },
-    /// Print a `<scheme>://scrawl?url=…&token=…` setup link (and QR code) for ScrawlKit on iPhone.
+    /// Print a `<scheme>://plate?url=…&token=…` setup link (and QR code) for PlateKit on iPhone.
     #[command(alias = "tether-link")]
     Link {
         /// URL scheme of the iOS app (for example `updown`).
         #[arg(long)]
         scheme: String,
-        /// Scrawl ingest base URL(s); defaults to this Mac's Tailscale and LAN IPs on `--port`.
+        /// Plate ingest base URL(s); defaults to this Mac's Tailscale and LAN IPs on `--port`.
         #[arg(long = "url")]
         urls: Vec<String>,
         /// Optional OpenCode session ID (`ses_...`) to route captures from this app to.
@@ -594,7 +594,7 @@ enum Command {
         #[arg(long, default_value_t = phone::DEFAULT_INGEST_PORT)]
         port: u16,
     },
-    /// Run the headless ScrawlKit ingest server (HTTP + optional USB watcher, no GUI or clipboard).
+    /// Run the headless PlateKit ingest server (HTTP + optional USB watcher, no GUI or clipboard).
     Serve {
         /// TCP port to listen on.
         #[arg(long, default_value_t = phone::DEFAULT_INGEST_PORT)]
@@ -606,12 +606,12 @@ enum Command {
         #[arg(long)]
         no_opencode: bool,
     },
-    /// Print the agent skill that teaches coding agents to read captures and use this CLI (`bunx skills add kitlangton/scrawl` installs it).
+    /// Print the agent skill that teaches coding agents to read captures and use this CLI (`bunx skills add quakeob/plate` installs it).
     Skill,
 }
 
-/// `skills/scrawl/SKILL.md`, the same text `bunx skills add kitlangton/scrawl` installs.
-const SKILL: &str = include_str!("../skills/scrawl/SKILL.md");
+/// `skills/plate/SKILL.md`, the same text `bunx skills add quakeob/plate` installs.
+const SKILL: &str = include_str!("../skills/plate/SKILL.md");
 
 pub fn now_epoch_ms() -> u64 {
     SystemTime::now()
@@ -627,8 +627,8 @@ pub fn make_bundle_id() -> String {
     let ms = now_epoch_ms();
     let pid = std::process::id();
     match COUNT.fetch_add(1, Ordering::Relaxed) {
-        0 => format!("scrawl-{ms}-{pid:x}"),
-        n => format!("scrawl-{ms}-{pid:x}-{n}"),
+        0 => format!("plate-{ms}-{pid:x}"),
+        n => format!("plate-{ms}-{pid:x}-{n}"),
     }
 }
 
@@ -861,7 +861,7 @@ fn movie_frames_at_with(
     Ok(frames)
 }
 
-/// Core pipeline that turns raw frames, strokes, events, and audio/transcript into a complete `.scrawl` bundle on disk.
+/// Core pipeline that turns raw frames, strokes, events, and audio/transcript into a complete `.plate` bundle on disk.
 #[allow(clippy::too_many_arguments)]
 ///
 /// The recording's candidate frames are small; the keyframes are decoded again from its video at
@@ -875,7 +875,7 @@ pub fn finalize_capture_bundle(
     recorded_audio: Option<RecordedAudio>,
     note: Option<String>,
     activity: windows::ActivityLog,
-) -> Result<(PathBuf, ScrawlBundle, String)> {
+) -> Result<(PathBuf, PlateBundle, String)> {
     let started_at = activity
         .stop_started
         .unwrap_or_else(std::time::Instant::now);
@@ -1003,7 +1003,7 @@ pub fn finalize_capture_bundle(
 }
 
 /// Builds a Screen capture's bundle in `out`, which holds its video and `audio.wav`, from them
-/// and what the recording logged: `scrawl reprocess` and `scrawl recover`.
+/// and what the recording logged: `plate reprocess` and `plate recover`.
 pub fn rebuild_screen_bundle(out: &Path, old: recover::Unfinished) -> Result<String> {
     rebuild_screen_bundle_with(out, old, None, &recover::Media::SYSTEM)
 }
@@ -1080,7 +1080,7 @@ pub fn rebuild_screen_bundle_with(
 }
 
 /// A bundle without its transcript yet (the speech model was still downloading) gets it later.
-fn mark_transcript_pending(bundle_dir: &Path, bundle: &ScrawlBundle) {
+fn mark_transcript_pending(bundle_dir: &Path, bundle: &PlateBundle) {
     if bundle.transcript.missing.as_ref().is_some_and(|m| m.retry) {
         speech_model::mark_pending(bundle_dir);
     }
@@ -1098,7 +1098,7 @@ pub fn build_bundle_from_parts(
     video_path: Option<PathBuf>,
     note: Option<String>,
     extras: SourceExtras,
-) -> Result<(PathBuf, ScrawlBundle, String)> {
+) -> Result<(PathBuf, PlateBundle, String)> {
     let total_started = extras
         .timings
         .started_at
@@ -1120,7 +1120,7 @@ pub fn build_bundle_from_parts(
             frame: None,
         });
     }
-    let bench = std::env::var_os("SCRAWL_BENCH").is_some();
+    let bench = std::env::var_os("PLATE_BENCH").is_some();
     let started = std::time::Instant::now();
     let selected = select_keyframes(
         &frames,
@@ -1183,14 +1183,14 @@ pub fn build_bundle_from_parts(
                         let total = selected.len();
                         let (merged, matched) = merge_full_keyframes(selected, full);
                         if matched < total {
-                            capture::scrawl_log(format!(
+                            capture::plate_log(format!(
                                 "Full-quality keyframes: decoded {matched} of {total}"
                             ));
                         }
                         merged
                     }
                     Err(error) => {
-                        capture::scrawl_log(format!("Full-quality keyframes failed: {error:#}"));
+                        capture::plate_log(format!("Full-quality keyframes failed: {error:#}"));
                         selected
                     }
                 }
@@ -1251,7 +1251,7 @@ pub fn build_bundle_from_parts(
     let id = bundle_dir
         .file_stem()
         .and_then(|s| s.to_str())
-        .unwrap_or("scrawl-bundle")
+        .unwrap_or("plate-bundle")
         .to_string();
     let video_rel = video_path.and_then(|p| {
         p.exists()
@@ -1263,7 +1263,7 @@ pub fn build_bundle_from_parts(
         .exists()
         .then(|| "audio.wav".to_string());
 
-    let bundle = ScrawlBundle {
+    let bundle = PlateBundle {
         version: 1,
         id,
         created_at_ms: now_epoch_ms(),
@@ -1317,7 +1317,7 @@ pub fn build_bundle_from_parts(
                 }
             }
             let manifest_bytes = serde_json::to_vec_pretty(&bundle)?;
-            std::fs::write(bundle_dir.join("scrawl.json"), manifest_bytes)?;
+            std::fs::write(bundle_dir.join("plate.json"), manifest_bytes)?;
             std::fs::write(bundle_dir.join("summary.md"), summary.as_bytes())?;
         }
         BundleOutput::Rendered {
@@ -1372,7 +1372,7 @@ pub fn build_bundle_from_parts(
         format!("write {write_ms}ms"),
         format!("total {total_ms}ms"),
     ]);
-    capture::scrawl_log(format!("finish timings: {}", parts.join(" · ")));
+    capture::plate_log(format!("finish timings: {}", parts.join(" · ")));
     if bench && !matches_prepared {
         for (name, elapsed) in [
             ("selection_ms", selected_at - started),
@@ -1390,9 +1390,9 @@ pub fn build_bundle_from_parts(
 }
 
 /// Generates a rich, deterministic multi-frame demo bundle showcasing clicks, circles, arrows, pins, and aligned speech.
-pub fn generate_demo_bundle(out: Option<PathBuf>) -> Result<(PathBuf, ScrawlBundle, String)> {
+pub fn generate_demo_bundle(out: Option<PathBuf>) -> Result<(PathBuf, PlateBundle, String)> {
     let bundle_dir = out.unwrap_or_else(|| {
-        handoff::default_captures_dir().join(format!("{}.scrawl", make_bundle_id()))
+        handoff::default_captures_dir().join(format!("{}.plate", make_bundle_id()))
     });
     let (fw, fh) = (1280_u32, 800_u32);
     let target = TargetInfo {
@@ -1566,16 +1566,16 @@ pub fn generate_demo_bundle(out: Option<PathBuf>) -> Result<(PathBuf, ScrawlBund
 }
 
 fn main() -> Result<()> {
-    if std::env::var_os("SCRAWL_BENCH_START").is_some() {
+    if std::env::var_os("PLATE_BENCH_START").is_some() {
         ui::run_start_benchmark();
         return Ok(());
     }
     let cli = Cli::parse();
     let command = match cli.command {
         Some(command) => command,
-        // `scrawl` typed in a terminal (on PATH through Settings › Agents & API or Homebrew) would
+        // `plate` typed in a terminal (on PATH through Settings › Agents & API or Homebrew) would
         // start a second menu-bar app. macOS opens the app with stdin on /dev/null.
-        // On Windows `scrawl.exe` is a console program and Explorer gives it a console too, so a
+        // On Windows `plate.exe` is a console program and Explorer gives it a console too, so a
         // bare launch always starts the app.
         None if cfg!(target_os = "macos")
             && std::io::IsTerminal::is_terminal(&std::io::stdin()) =>
@@ -1614,7 +1614,7 @@ fn main() -> Result<()> {
             out,
         } => {
             let bundle_dir = out.unwrap_or_else(|| {
-                handoff::default_captures_dir().join(format!("{}.scrawl", make_bundle_id()))
+                handoff::default_captures_dir().join(format!("{}.plate", make_bundle_id()))
             });
             std::fs::create_dir_all(&bundle_dir)?;
             let dev_id = window.or_else(|| {
@@ -1656,7 +1656,7 @@ fn main() -> Result<()> {
         } => {
             let target = discover_target(window.as_deref());
             let bundle_dir = out.unwrap_or_else(|| {
-                handoff::default_captures_dir().join(format!("{}.scrawl", make_bundle_id()))
+                handoff::default_captures_dir().join(format!("{}.plate", make_bundle_id()))
             });
             std::fs::create_dir_all(&bundle_dir)?;
             let video_path = bundle_dir.join("recording.mp4");
@@ -1708,7 +1708,7 @@ fn main() -> Result<()> {
             let (movie, timeline) =
                 phone::resolve_import(recording.as_deref(), timeline.as_deref())?;
             let bundle_dir = out.unwrap_or_else(|| {
-                handoff::default_captures_dir().join(format!("{}.scrawl", make_bundle_id()))
+                handoff::default_captures_dir().join(format!("{}.plate", make_bundle_id()))
             });
             let (dir, _bundle, summary) =
                 phone::import(&movie, timeline.as_deref(), &bundle_dir, note)?;
@@ -1764,7 +1764,7 @@ fn main() -> Result<()> {
                     let iter_out = if i + 1 == iters {
                         out.clone()
                     } else {
-                        out.with_file_name(format!("bench-{i}.scrawl"))
+                        out.with_file_name(format!("bench-{i}.plate"))
                     };
                     let _ = std::fs::remove_dir_all(&iter_out);
                     std::fs::create_dir_all(&iter_out)?;
@@ -1983,10 +1983,10 @@ fn main() -> Result<()> {
             // Set before the app starts any thread; the lab reads them once.
             unsafe {
                 if let Some(trace) = trace {
-                    std::env::set_var("SCRAWL_MOTION_TRACE", trace);
+                    std::env::set_var("PLATE_MOTION_TRACE", trace);
                 }
                 if let Some(scale) = time_scale {
-                    std::env::set_var("SCRAWL_TIME_SCALE", scale.to_string());
+                    std::env::set_var("PLATE_TIME_SCALE", scale.to_string());
                 }
             }
             ui::run_lab(ui::LabOptions {
@@ -2025,7 +2025,7 @@ fn main() -> Result<()> {
         } => {
             let inputs = mic::inputs();
             if id != "default" && inputs.find(&id).is_none() {
-                anyhow::bail!("No connected microphone has id {id}; see `scrawl mic list`");
+                anyhow::bail!("No connected microphone has id {id}; see `plate mic list`");
             }
             mic::save_in(&handoff::default_config_path(), &id, &inputs)?;
             mic_list();
@@ -2294,7 +2294,7 @@ fn main() -> Result<()> {
             };
             let mut dirs = Vec::new();
             for path in bundles {
-                if path.join("scrawl.json").is_file() {
+                if path.join("plate.json").is_file() {
                     dirs.push(path);
                 } else {
                     let mut found: Vec<PathBuf> = std::fs::read_dir(&path)?
@@ -2448,11 +2448,11 @@ mod tests {
     #[test]
     fn artifact_failures_do_not_publish_a_manifest() {
         let root = std::env::temp_dir().join(make_bundle_id());
-        let (_, mut bundle, _) = generate_demo_bundle(Some(root.join("demo.scrawl"))).unwrap();
+        let (_, mut bundle, _) = generate_demo_bundle(Some(root.join("demo.plate"))).unwrap();
         let frame = RgbaFrame::new(0, 1, 1, vec![20, 30, 40, 255]);
         let mut key = bundle.keyframes[0].clone();
         key.file = "frames/missing/frame.png".into();
-        let frame_failure = root.join("frame-failure.scrawl");
+        let frame_failure = root.join("frame-failure.plate");
         assert!(
             write_bundle_artifacts(
                 &frame_failure,
@@ -2463,17 +2463,17 @@ mod tests {
             )
             .is_err()
         );
-        assert!(!frame_failure.join("scrawl.json").exists());
+        assert!(!frame_failure.join("plate.json").exists());
 
         bundle.contact_sheet = "missing/contact-sheet.png".into();
-        let sheet_failure = root.join("sheet-failure.scrawl");
+        let sheet_failure = root.join("sheet-failure.plate");
         assert!(write_bundle_artifacts(&sheet_failure, &bundle, &[], &frame, "summary").is_err());
-        assert!(!sheet_failure.join("scrawl.json").exists());
+        assert!(!sheet_failure.join("plate.json").exists());
 
         bundle.contact_sheet = "contact-sheet.png".into();
-        let empty_frames = root.join("empty-frames.scrawl");
+        let empty_frames = root.join("empty-frames.plate");
         write_bundle_artifacts(&empty_frames, &bundle, &[], &frame, "summary").unwrap();
-        assert!(empty_frames.join("scrawl.json").exists());
+        assert!(empty_frames.join("plate.json").exists());
         assert!(empty_frames.join("contact-sheet.png").exists());
         std::fs::remove_dir_all(root).unwrap();
     }

@@ -1,4 +1,4 @@
-//! `onCapture`: a command of the user's own that Scrawl runs once a capture's bundle is written,
+//! `onCapture`: a command of the user's own that Plate runs once a capture's bundle is written,
 //! so any agent (or a script, a sync, a bot) can receive it without watching `captures/`.
 //!
 //! ```json
@@ -6,7 +6,7 @@
 //! ```
 //!
 //! It runs as an argv, never through a shell, and its first entry must be an absolute path.
-//! `{bundle}` anywhere in an argument becomes the `.scrawl` folder; with no `{bundle}`, the
+//! `{bundle}` anywhere in an argument becomes the `.plate` folder; with no `{bundle}`, the
 //! folder is added as the last argument. Exit 0 counts as delivered, and the first line it prints
 //! names where the capture went ("Sent to Hermes"). Anything else, or running past the timeout,
 //! is logged and the capture stays on the clipboard as it always does.
@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::capture::scrawl_log;
+use crate::capture::plate_log;
 
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(120);
 /// The longest timeout honoured; `onCaptureTimeoutSeconds` past it would overflow the deadline.
@@ -68,7 +68,7 @@ pub fn configured() -> Option<OnCapture> {
     }
 }
 
-/// An argv Scrawl will run: not empty, and starting with an absolute path (no `PATH` lookup).
+/// An argv Plate will run: not empty, and starting with an absolute path (no `PATH` lookup).
 pub fn validate(argv: &[String]) -> Result<(), String> {
     let Some(program) = argv.first() else {
         return Err("it's empty".to_owned());
@@ -103,7 +103,7 @@ pub fn run(on_capture: &OnCapture, bundle: &Path) -> Outcome {
     let outcome = run_argv(&argv, bundle, on_capture.timeout);
     let took = started.elapsed().as_millis();
     match &outcome {
-        Outcome::Delivered { to } => scrawl_log(format!(
+        Outcome::Delivered { to } => plate_log(format!(
             "onCapture: {} delivered{} in {took} ms",
             bundle.display(),
             to.as_deref()
@@ -111,7 +111,7 @@ pub fn run(on_capture: &OnCapture, bundle: &Path) -> Outcome {
                 .unwrap_or_default()
         )),
         Outcome::Failed(error) => {
-            scrawl_log(format!(
+            plate_log(format!(
                 "onCapture: {} failed after {took} ms: {error}",
                 bundle.display()
             ));
@@ -128,7 +128,7 @@ pub fn spawn(bundle: &Path, done: impl FnOnce(Outcome) + Send + 'static) -> bool
     };
     let bundle = bundle.to_path_buf();
     std::thread::Builder::new()
-        .name("scrawl-on-capture".into())
+        .name("plate-on-capture".into())
         .spawn(move || done(run(&on_capture, &bundle)))
         .is_ok()
 }
@@ -215,7 +215,7 @@ impl Output {
         let kept = Arc::new(Mutex::new(Vec::new()));
         let sink = Arc::clone(&kept);
         let reader = std::thread::Builder::new()
-            .name("scrawl-on-capture-output".into())
+            .name("plate-on-capture-output".into())
             .spawn(move || {
                 let mut chunk = [0_u8; 4096];
                 while let Ok(n) = pipe.read(&mut chunk) {
@@ -263,18 +263,18 @@ mod tests {
 
     #[test]
     fn the_bundle_replaces_the_placeholder_or_goes_last() {
-        let dir = Path::new("/tmp/x y.scrawl");
+        let dir = Path::new("/tmp/x y.plate");
         assert_eq!(
             command_line(&argv(&["/bin/send", "{bundle}", "--quiet"]), dir),
-            argv(&["/bin/send", "/tmp/x y.scrawl", "--quiet"])
+            argv(&["/bin/send", "/tmp/x y.plate", "--quiet"])
         );
         assert_eq!(
             command_line(&argv(&["/bin/send", "--path={bundle}/summary.md"]), dir),
-            argv(&["/bin/send", "--path=/tmp/x y.scrawl/summary.md"])
+            argv(&["/bin/send", "--path=/tmp/x y.plate/summary.md"])
         );
         assert_eq!(
             command_line(&argv(&["/bin/send", "--to", "hermes"]), dir),
-            argv(&["/bin/send", "--to", "hermes", "/tmp/x y.scrawl"])
+            argv(&["/bin/send", "--to", "hermes", "/tmp/x y.plate"])
         );
         assert_eq!(command_line(&[], dir), Vec::<String>::new());
     }
@@ -283,14 +283,14 @@ mod tests {
     fn the_program_is_run_as_validated() {
         // A `{bundle}` in the program's own path is left alone, and doesn't count as placing the
         // bundle: it's still appended.
-        let dir = Path::new("/tmp/x.scrawl");
+        let dir = Path::new("/tmp/x.plate");
         assert_eq!(
             command_line(&argv(&["/opt/{bundle}/send"]), dir),
-            argv(&["/opt/{bundle}/send", "/tmp/x.scrawl"])
+            argv(&["/opt/{bundle}/send", "/tmp/x.plate"])
         );
         assert_eq!(
             command_line(&argv(&["/opt/{bundle}/send", "{bundle}"]), dir),
-            argv(&["/opt/{bundle}/send", "/tmp/x.scrawl"])
+            argv(&["/opt/{bundle}/send", "/tmp/x.plate"])
         );
     }
 
@@ -357,7 +357,7 @@ mod process_tests {
 
     #[test]
     fn the_bundle_path_reaches_the_command_as_one_argument() {
-        let dir = std::env::temp_dir().join("on capture test.scrawl");
+        let dir = std::env::temp_dir().join("on capture test.plate");
         std::fs::create_dir_all(&dir).unwrap();
         let outcome = run(
             &command(
@@ -419,7 +419,7 @@ mod process_tests {
 
     #[test]
     fn a_timeout_also_stops_what_the_command_started() {
-        let dir = std::env::temp_dir().join(format!("scrawl-on-capture-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("plate-on-capture-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let script = "sleep 30 & echo $! > \"$1/pid\"; wait";
         let outcome = run(

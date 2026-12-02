@@ -2,13 +2,13 @@ import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-// Times bundle processing: one warmup and seven `scrawl demo` runs (synthetic frames, no recording,
-// transcription or clipboard), plus the per-stage `BENCH` timings `SCRAWL_BENCH=1` prints.
+// Times bundle processing: one warmup and seven `plate demo` runs (synthetic frames, no recording,
+// transcription or clipboard), plus the per-stage `BENCH` timings `PLATE_BENCH=1` prints.
 //   CARGO_TARGET_DIR=<target> nice -n 10 bun scripts/bench-processing.ts
-// Build separately: timing must never include cargo or depend on its cache state. `SCRAWL_BIN`
+// Build separately: timing must never include cargo or depend on its cache state. `PLATE_BIN`
 // picks a saved control binary to compare against.
-const binary = resolve(process.env.SCRAWL_BIN ?? join(process.env.CARGO_TARGET_DIR ?? "target", "debug/scrawl"));
-const root = await mkdtemp(join(tmpdir(), "scrawl-processing-"));
+const binary = resolve(process.env.PLATE_BIN ?? join(process.env.CARGO_TARGET_DIR ?? "target", "debug/plate"));
+const root = await mkdtemp(join(tmpdir(), "plate-processing-"));
 const samples: number[] = [];
 const stages: Record<string, number[]> = {};
 let pngBytes = 0;
@@ -19,10 +19,10 @@ const summarize = (xs: number[]) => {
 };
 try {
   for (let run = 0; run < 8; run++) {
-    const out = join(root, `${run}.scrawl`);
+    const out = join(root, `${run}.plate`);
     const start = performance.now();
     const child = Bun.spawn([binary, "demo", "--out", out], {
-      env: { ...process.env, SCRAWL_BENCH: "1" }, stdout: "pipe", stderr: "pipe",
+      env: { ...process.env, PLATE_BENCH: "1" }, stdout: "pipe", stderr: "pipe",
     });
     const [code, stdout, stderr] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
     const ms = performance.now() - start;

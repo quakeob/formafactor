@@ -1,5 +1,5 @@
 {
-  "capture": "scrawl-1792476731395-8c0.scrawl",
+  "capture": "plate-1792476731395-8c0.plate",
   "savedDecision": "send CANVAS",
   "page": {
     "url": "https://studio.taila8e7c7.ts.net:8444/raw/2026-10-19-hex-shout2/index.html",
@@ -102,7 +102,7 @@
   },
   "bundle": {
     "version": 1,
-    "id": "scrawl-1792476731395-8c0",
+    "id": "plate-1792476731395-8c0",
     "createdAtMs": 1792476745821,
     "durationMs": 14048,
     "target": {
@@ -405,9 +405,9 @@
       },
       {
         "id": "ses_edb816b31ffe4B3nexhh9rqAJp",
-        "title": "SCRAWL",
-        "directory": "/Users/kit/code/open-source/scrawl",
-        "repo": "/Users/kit/code/open-source/scrawl",
+        "title": "PLATE",
+        "directory": "/Users/kit/code/open-source/plate",
+        "repo": "/Users/kit/code/open-source/plate",
         "updatedMs": 1792476585178,
         "viewedMs": 1792476405630
       },
@@ -494,8 +494,8 @@
       {
         "id": "ses_eb4805506ffdExxfN3euuGJzSR",
         "title": "Quick check-in",
-        "directory": "/Users/kit/code/open-source/scrawl",
-        "repo": "/Users/kit/code/open-source/scrawl",
+        "directory": "/Users/kit/code/open-source/plate",
+        "repo": "/Users/kit/code/open-source/plate",
         "updatedMs": 1792472119901,
         "viewedMs": 1792302248443
       },
@@ -556,9 +556,9 @@
       },
       {
         "id": "ses_ead37e06cffeRfPkN2vrbdNWDs",
-        "title": "SCRAWL RECORDER",
-        "directory": "/Users/kit/code/open-source/scrawl",
-        "repo": "/Users/kit/code/open-source/scrawl",
+        "title": "PLATE RECORDER",
+        "directory": "/Users/kit/code/open-source/plate",
+        "repo": "/Users/kit/code/open-source/plate",
         "updatedMs": 1792391837251,
         "viewedMs": 1792391837366
       },

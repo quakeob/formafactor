@@ -1,23 +1,23 @@
-// scrawl-helper: the parts of Scrawl that need Swift-only Apple frameworks.
+// plate-helper: the parts of Plate that need Swift-only Apple frameworks.
 //
-//   scrawl-helper devices                               cabled iPhones/iPads (USB registry) as JSON
-//   scrawl-helper mirror --out FILE.mov [--device ID] [--microphone UID --microphone-name NAME]
+//   plate-helper devices                               cabled iPhones/iPads (USB registry) as JSON
+//   plate-helper mirror --out FILE.mov [--device ID] [--microphone UID --microphone-name NAME]
 //                                                       live mirror window + native recording (JSON lines)
-//   scrawl-helper transcribe FILE [--locale ID]          SpeechAnalyzer transcript with word timings
-//   scrawl-helper transcribe-stream [--locale ID]        the same while recording: PCM on stdin, JSON lines (LiveTranscribe.swift)
-//   scrawl-helper speech-model [--install] [--locale ID] the speech model's status; install it (JSON lines)
-//   scrawl-helper frames MOVIE --out-dir DIR (--every MS | --at MS,MS…) [--max-edge PX]
-//   scrawl-helper audio MOVIE OUT.wav                   16 kHz mono PCM of every audio track, mixed
-//   scrawl-helper probe MOVIE                           duration and video size
-//   scrawl-helper shrink MOVIE --out FILE.mov [--max-edge PX] [--bitrate BPS]   HEVC copy, same timeline
-//   scrawl-helper export PLAN.json                      shareable .mp4: crop/camera, burned-in ink, audio (Export.swift)
-//   scrawl-helper permissions                           what Scrawl has been granted, as JSON
-//   scrawl-helper sck-probe [--watch SECONDS]           can this process capture with ScreenCaptureKit (ScreenProbe.swift)
-//   scrawl-helper permission-panel --permission P [--from X,Y,W,H]   drag-to-allow card (PermissionPanel.swift)
-//   scrawl-helper onboarding [--shortcut L] [--render DIR]   the welcome window (Onboarding.swift)
-//   scrawl-helper settings [--pane P] [--render DIR]         the Settings window (Settings.swift)
+//   plate-helper transcribe FILE [--locale ID]          SpeechAnalyzer transcript with word timings
+//   plate-helper transcribe-stream [--locale ID]        the same while recording: PCM on stdin, JSON lines (LiveTranscribe.swift)
+//   plate-helper speech-model [--install] [--locale ID] the speech model's status; install it (JSON lines)
+//   plate-helper frames MOVIE --out-dir DIR (--every MS | --at MS,MS…) [--max-edge PX]
+//   plate-helper audio MOVIE OUT.wav                   16 kHz mono PCM of every audio track, mixed
+//   plate-helper probe MOVIE                           duration and video size
+//   plate-helper shrink MOVIE --out FILE.mov [--max-edge PX] [--bitrate BPS]   HEVC copy, same timeline
+//   plate-helper export PLAN.json                      shareable .mp4: crop/camera, burned-in ink, audio (Export.swift)
+//   plate-helper permissions                           what Plate has been granted, as JSON
+//   plate-helper sck-probe [--watch SECONDS]           can this process capture with ScreenCaptureKit (ScreenProbe.swift)
+//   plate-helper permission-panel --permission P [--from X,Y,W,H]   drag-to-allow card (PermissionPanel.swift)
+//   plate-helper onboarding [--shortcut L] [--render DIR]   the welcome window (Onboarding.swift)
+//   plate-helper settings [--pane P] [--render DIR]         the Settings window (Settings.swift)
 //
-// Every timestamp in the output is integer milliseconds. Scrawl drives the long-running
+// Every timestamp in the output is integer milliseconds. Plate drives the long-running
 // `mirror` command over stdin (`stop`, `cancel`) and reads its events from stdout.
 
 import AppKit
@@ -76,7 +76,7 @@ func emit(_ object: Any) {
 }
 
 func fail(_ message: String) -> Never {
-  FileHandle.standardError.write(Data("scrawl-helper: \(message)\n".utf8))
+  FileHandle.standardError.write(Data("plate-helper: \(message)\n".utf8))
   exit(1)
 }
 
@@ -169,5 +169,5 @@ case "qr":
   }
   emit(["qr": qr])
 default:
-  fail("usage: scrawl-helper devices|mirror|transcribe|transcribe-stream|speech-model|frames|audio|probe|export|shrink|permission-panel|permissions|sck-probe|onboarding|settings|qr …")
+  fail("usage: plate-helper devices|mirror|transcribe|transcribe-stream|speech-model|frames|audio|probe|export|shrink|permission-panel|permissions|sck-probe|onboarding|settings|qr …")
 }

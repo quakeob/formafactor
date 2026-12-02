@@ -10,12 +10,12 @@ import { BREW, MAC_ZIP, SKILL } from "./release"
 
 const Brush3D = lazy(() => import("./Brush3D").then((m) => ({ default: m.Brush3D })))
 
-const REPO = "https://github.com/kitlangton/scrawl"
-const ZIP = `https://scrawl.kitlangton.com${MAC_ZIP}`
+const REPO = "https://github.com/quakeob/plate"
+const ZIP = `https://github.com/quakeob/plate${MAC_ZIP}`
 
 const INSTALL = `curl -LO ${ZIP}
-unzip Scrawl-latest-arm64.zip -d ~/Applications
-open ~/Applications/Scrawl.app`
+unzip Plate-latest-arm64.zip -d ~/Applications
+open ~/Applications/Plate.app`
 
 const CONTROLS: [string[], string][] = [
   [["⌥", "⇧", "S"], "Start or finish"],
@@ -36,7 +36,7 @@ export function App() {
       <header className="nav">
         <a className="brand" href="#">
           <img src="/app-icon-64.png" width={26} height={26} decoding="async" alt="" />
-          Scrawl
+          Plate
         </a>
         <nav>
           <a href="#iphone">iPhone</a>
@@ -137,8 +137,8 @@ export function App() {
                 </div>
               </pre>
               <p className="code-note">
-                With the skill, an agent that gets a Scrawl paste reads the contact sheet and transcript, opens the
-                keyframes the narration points at, and uses the <code>scrawl</code> command to look closer.
+                With the skill, an agent that gets a Plate paste reads the contact sheet and transcript, opens the
+                keyframes the narration points at, and uses the <code>plate</code> command to look closer.
               </p>
             </div>
           </div>
@@ -147,7 +147,7 @@ export function App() {
 
       <footer className="foot">
         <img src="/app-icon-64.png" width={20} height={20} decoding="async" alt="" />
-        <span>Scrawl</span>
+        <span>Plate</span>
         <a href={REPO}>GitHub</a>
       </footer>
     </>

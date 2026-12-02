@@ -9,7 +9,7 @@
   /// to the app below.
   final class OverlayWindow: UIWindow {
     private var regions: [OverlayRegion: CGRect] = [:]
-    private unowned let scrawl: Scrawl
+    private unowned let plate: Plate
     private var drawingTouch: UITouch?
     private var presentationLink: CADisplayLink?
     private var presentationTrace: StartupTrace?
@@ -20,17 +20,17 @@
     /// stroke's live tip.
     let ink = InkView()
 
-    init(windowScene: UIWindowScene, scrawl: Scrawl) {
-      self.scrawl = scrawl
+    init(windowScene: UIWindowScene, plate: Plate) {
+      self.plate = plate
       super.init(windowScene: windowScene)
       windowLevel = .alert + 10
       backgroundColor = .clear
-      let host = UIHostingController(rootView: OverlayView(scrawl: scrawl) { [weak self] region, frame in
+      let host = UIHostingController(rootView: OverlayView(plate: plate) { [weak self] region, frame in
         guard let self else { return }
         regions[region] = frame.isEmpty ? nil : frame
         if region == .strip, !frame.isEmpty, let start = preparationStart {
           preparationStart = nil
-          scrawl.startupObserver?(.init(stage: "prewarmLayout", milliseconds: (CACurrentMediaTime() - start) * 1000, onMainThread: true))
+          plate.startupObserver?(.init(stage: "prewarmLayout", milliseconds: (CACurrentMediaTime() - start) * 1000, onMainThread: true))
         }
       })
       host.view.backgroundColor = .clear
@@ -38,8 +38,8 @@
       ink.frame = bounds
       // Index 0: under the root view whenever UIKit adds it.
       insertSubview(ink, at: 0)
-      ink.onStroke = { [unowned scrawl] samples in scrawl.record(stroke: samples) }
-      ink.onFade = { [unowned scrawl] strokes, uptime in scrawl.recordFade(of: strokes, at: uptime) }
+      ink.onStroke = { [unowned plate] samples in plate.record(stroke: samples) }
+      ink.onFade = { [unowned plate] strokes, uptime in plate.recordFade(of: strokes, at: uptime) }
       isHidden = true
     }
 
@@ -106,7 +106,7 @@
       if regions.values.contains(where: { $0.insetBy(dx: -8, dy: -8).contains(point) }) {
         return super.hitTest(point, with: event)
       }
-      if scrawl.isRecording || scrawl.isStarting, scrawl.isDrawing {
+      if plate.isRecording || plate.isStarting, plate.isDrawing {
         return self
       }
       return nil
@@ -114,7 +114,7 @@
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
       // One finger draws at a time; others are ignored until it lifts.
-      guard scrawl.isRecording || scrawl.isStarting, scrawl.isDrawing, drawingTouch == nil, let touch = touches.first else {
+      guard plate.isRecording || plate.isStarting, plate.isDrawing, drawingTouch == nil, let touch = touches.first else {
         if drawingTouch == nil { super.touchesBegan(touches, with: event) }
         return
       }
@@ -156,44 +156,44 @@
   }
 
   private struct OverlayView: View {
-    let scrawl: Scrawl
+    let plate: Plate
     let reportFrame: @MainActor (OverlayRegion, CGRect) -> Void
 
     var body: some View {
       // The ink is `OverlayWindow.ink`, under this view.
-      StripPlacement(mode: stripMode, actions: actions, notice: scrawl.isRecording ? scrawl.notice : nil)
-        .environment(\.scrawlStartupTrace, scrawl.startupTrace)
+      StripPlacement(mode: stripMode, actions: actions, notice: plate.isRecording ? plate.notice : nil)
+        .environment(\.plateStartupTrace, plate.startupTrace)
     }
 
-    private var stripMode: ScrawlStrip.Mode? {
-      if scrawl.isRecording || scrawl.isStarting, let startedAt = scrawl.startedAt {
-        return .recording(startedAt: startedAt, isDrawing: scrawl.isDrawing)
+    private var stripMode: PlateStrip.Mode? {
+      if plate.isRecording || plate.isStarting, let startedAt = plate.startedAt {
+        return .recording(startedAt: startedAt, isDrawing: plate.isDrawing)
       }
-      if let preparedAt = scrawl.preparedAt {
+      if let preparedAt = plate.preparedAt {
         return .recording(startedAt: preparedAt, isDrawing: false)
       }
-      if scrawl.isDiscardPending {
+      if plate.isDiscardPending {
         return .discarded
       }
-      switch scrawl.uploadStatus {
+      switch plate.uploadStatus {
       case .idle: return nil
-      case .sending: return .sending(.init(progress: scrawl.sendProgress, stalled: scrawl.isSendStalled))
+      case .sending: return .sending(.init(progress: plate.sendProgress, stalled: plate.isSendStalled))
       case let .sent(target): return .sent(target)
       case .queued: return .queued
-      case .failed: return .failed(scrawl.deliveryFailure)
+      case .failed: return .failed(plate.deliveryFailure)
       }
     }
 
-    private var actions: ScrawlStrip.Actions {
-      ScrawlStrip.Actions(
-        toggleDrawing: { scrawl.toggleDrawing() },
-        discard: { scrawl.discard() },
+    private var actions: PlateStrip.Actions {
+      PlateStrip.Actions(
+        toggleDrawing: { plate.toggleDrawing() },
+        discard: { plate.discard() },
         send: {
           UIImpactFeedbackGenerator(style: .light).impactOccurred()
-          scrawl.stop()
+          plate.stop()
         },
-        undoDiscard: { scrawl.undoDiscard() },
-        share: { scrawl.shareFailedRecording() },
+        undoDiscard: { plate.undoDiscard() },
+        share: { plate.shareFailedRecording() },
         reportFrame: reportFrame
       )
     }

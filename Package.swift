@@ -2,23 +2,23 @@
 import PackageDescription
 
 let package = Package(
-  name: "ScrawlKit",
+  name: "PlateKit",
   // macOS only so `swift test` can run the platform-independent parts (the outbox) on a Mac;
   // everything UIKit is `#if os(iOS)`.
   platforms: [.iOS(.v18), .macOS(.v15)],
   products: [
-    .library(name: "ScrawlKit", targets: ["ScrawlKit"]),
+    .library(name: "PlateKit", targets: ["PlateKit"]),
   ],
   targets: [
     .target(
-      name: "ScrawlKit",
-      path: "Sources/ScrawlKit",
+      name: "PlateKit",
+      path: "Sources/PlateKit",
       swiftSettings: [.swiftLanguageMode(.v5)]
     ),
     .testTarget(
-      name: "ScrawlKitTests",
-      dependencies: ["ScrawlKit"],
-      path: "Tests/ScrawlKitTests",
+      name: "PlateKitTests",
+      dependencies: ["PlateKit"],
+      path: "Tests/PlateKitTests",
       swiftSettings: [.swiftLanguageMode(.v5)]
     ),
   ]

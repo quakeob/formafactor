@@ -1,4 +1,4 @@
-//! Native AppKit `NSPanel` + `CAMetalLayer` + Metal renderer for the Scrawl recording pill.
+//! Native AppKit `NSPanel` + `CAMetalLayer` + Metal renderer for the Plate recording pill.
 //!
 //! Replaces the GPUI `HudPillWindow` with a single fixed-size `NSPanel` (`640 × 84 pt` at `y = 34`
 //! below the menu bar) that never resizes or moves during morphs. Supports two backdrop looks via
@@ -121,11 +121,11 @@ define_class!(
     #[unsafe(super = NSView)]
     #[thread_kind = MainThreadOnly]
     #[ivars = PillViewIvars]
-    struct ScrawlPillView;
+    struct PlatePillView;
 
-    unsafe impl NSObjectProtocol for ScrawlPillView {}
+    unsafe impl NSObjectProtocol for PlatePillView {}
 
-    impl ScrawlPillView {
+    impl PlatePillView {
         #[unsafe(method(acceptsFirstMouse:))]
         fn accepts_first_mouse(&self, _event: Option<&NSEvent>) -> bool {
             true
@@ -161,12 +161,12 @@ define_class!(
 
         #[unsafe(method_id(accessibilityLabel))]
         fn accessibility_label(&self) -> Retained<NSString> {
-            NSString::from_str("Scrawl Recording Controls")
+            NSString::from_str("Plate Recording Controls")
         }
     }
 );
 
-impl ScrawlPillView {
+impl PlatePillView {
     fn new(
         mtm: MainThreadMarker,
         frame: NSRect,
@@ -353,7 +353,7 @@ impl NativePill {
             NSPoint::new(0.0, 0.0),
             NSSize::new(f64::from(PANEL_W), f64::from(PANEL_H)),
         );
-        let root_view = ScrawlPillView::new(mtm, local_bounds, action_tx.clone());
+        let root_view = PlatePillView::new(mtm, local_bounds, action_tx.clone());
         root_view.setWantsLayer(true);
 
         // Optional AppKit Liquid Glass view (`NSGlassEffectView` on macOS 26+).
@@ -1477,7 +1477,7 @@ mod tests {
         }
     }
 
-    /// The Completed island's routing states, drawn offscreen. With `SCRAWL_PILL_STILLS=DIR` the
+    /// The Completed island's routing states, drawn offscreen. With `PLATE_PILL_STILLS=DIR` the
     /// stills, and frames of the morph from "Copied" to the question, are written there.
     #[test]
     fn route_chips_render_offscreen() {
@@ -1499,7 +1499,7 @@ mod tests {
             ),
             ("4-sent", completed("Sent to OPENCODE IOS", &[])),
         ];
-        let out = std::env::var_os("SCRAWL_PILL_STILLS").map(std::path::PathBuf::from);
+        let out = std::env::var_os("PLATE_PILL_STILLS").map(std::path::PathBuf::from);
         if let Some(dir) = &out {
             std::fs::create_dir_all(dir).unwrap();
         }

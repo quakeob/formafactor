@@ -1,9 +1,9 @@
 {
- "capture": "scrawl-1792518491486-15cec-52.scrawl",
+ "capture": "plate-1792518491486-15cec-52.plate",
  "savedDecision": "keep",
  "bundle": {
   "version": 1,
-  "id": "scrawl-1792518491486-15cec-52",
+  "id": "plate-1792518491486-15cec-52",
   "createdAtMs": 1792518519092,
   "durationMs": 27277,
   "target": {
@@ -269,9 +269,9 @@
    },
    {
     "id": "ses_edb816b31ffe4B3nexhh9rqAJp",
-    "title": "SCRAWL",
-    "directory": "/Users/kit/code/open-source/scrawl",
-    "repo": "/Users/kit/code/open-source/scrawl",
+    "title": "PLATE",
+    "directory": "/Users/kit/code/open-source/plate",
+    "repo": "/Users/kit/code/open-source/plate",
     "updatedMs": 1792518150815,
     "viewedMs": 1792516152471
    },
@@ -397,9 +397,9 @@
    },
    {
     "id": "ses_ead37e06cffeRfPkN2vrbdNWDs",
-    "title": "SCRAWL RECORDER",
-    "directory": "/Users/kit/code/open-source/scrawl",
-    "repo": "/Users/kit/code/open-source/scrawl",
+    "title": "PLATE RECORDER",
+    "directory": "/Users/kit/code/open-source/plate",
+    "repo": "/Users/kit/code/open-source/plate",
     "updatedMs": 1792391837251,
     "viewedMs": 1792391837366
    },
